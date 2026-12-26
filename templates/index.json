@@ -25,32 +25,25 @@
         "show_text_below": true
       }
     },
-    "featured_collection": {
-      "type": "featured-collection",
+    "custom_featured_slider_aF8P4g": {
+      "type": "custom-featured-slider",
+      "name": "Custom Featured Slider",
       "settings": {
-        "collection": "all",
-        "products_to_show": 4,
-        "title": "Featured products",
-        "heading_size": "h2",
-        "description": "",
-        "show_description": false,
-        "description_style": "body",
+        "heading": "Featured products",
+        "heading_size": "h1",
+        "collection": "",
+        "products_to_show": 8,
         "columns_desktop": 4,
-        "enable_desktop_slider": false,
-        "full_width": false,
+        "columns_mobile": "2",
+        "image_ratio": "adapt",
+        "show_secondary_image": false,
+        "show_vendor": false,
+        "show_arrows": true,
         "show_view_all": true,
         "view_all_style": "solid",
-        "color_scheme": "scheme-1",
-        "image_ratio": "adapt",
-        "image_shape": "default",
-        "show_secondary_image": true,
-        "show_vendor": false,
-        "show_rating": false,
-        "quick_add": "none",
-        "columns_mobile": "2",
-        "swipe_on_mobile": false,
-        "padding_top": 44,
-        "padding_bottom": 36
+        "color_scheme": "",
+        "padding_top": 60,
+        "padding_bottom": 60
       }
     },
     "collage_33yYCH": {
@@ -94,7 +87,7 @@
   },
   "order": [
     "custom_hero_banner_TYRUBw",
-    "featured_collection",
+    "custom_featured_slider_aF8P4g",
     "collage_33yYCH"
   ]
 }
