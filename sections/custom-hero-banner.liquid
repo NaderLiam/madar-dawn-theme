@@ -1,0 +1,624 @@
+{{ 'custom-hero-banner.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign desktop_video = section.settings.desktop_video
+  assign mobile_video = section.settings.mobile_video
+  assign has_video = false
+  if desktop_video != blank or mobile_video != blank
+    assign has_video = true
+  endif
+
+  assign effective_mobile_video = mobile_video | default: desktop_video
+  assign desktop_poster = section.settings.desktop_image | default: desktop_video.preview_image
+  assign mobile_poster = section.settings.mobile_image | default: section.settings.desktop_image | default: effective_mobile_video.preview_image
+
+  assign has_media = false
+  if desktop_poster != blank or mobile_poster != blank or has_video
+    assign has_media = true
+  endif
+
+  assign desktop_aspect_ratio = desktop_video.aspect_ratio | default: desktop_poster.aspect_ratio
+  assign mobile_aspect_ratio = mobile_video.aspect_ratio | default: section.settings.mobile_image.aspect_ratio | default: desktop_aspect_ratio | default: mobile_poster.aspect_ratio
+  if desktop_aspect_ratio == blank
+    assign desktop_aspect_ratio = mobile_aspect_ratio
+  endif
+
+  assign adapt_height = false
+  if section.settings.hero_height == 'adapt' and desktop_aspect_ratio != blank
+    assign adapt_height = true
+  endif
+
+  assign fetch_priority = 'auto'
+  if section.index == 1
+    assign fetch_priority = 'high'
+  endif
+
+  assign show_playback_button = false
+  if has_video and section.settings.show_pause_button
+    assign show_playback_button = true
+  endif
+
+  assign desktop_widths = '375, 550, 750, 1100, 1500, 1780, 2000, 3000, 3840'
+-%}
+
+{%- if has_video -%}
+  <script src="{{ 'custom-hero-banner.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+
+{%- style -%}
+  #CustomHeroBanner-{{ section.id }} .custom-hero-banner__media::after {
+    opacity: {{ section.settings.overlay_opacity | divided_by: 100.0 }};
+  }
+
+  {%- if adapt_height -%}
+    @media screen and (max-width: 749px) {
+      #CustomHeroBanner-{{ section.id }}::before,
+      #CustomHeroBanner-{{ section.id }} .custom-hero-banner__media::before,
+      #CustomHeroBanner-{{ section.id }}:not(.custom-hero-banner--mobile-bottom) .custom-hero-banner__content::before {
+        padding-bottom: {{ 1 | divided_by: mobile_aspect_ratio | times: 100 }}%;
+        content: '';
+        display: block;
+      }
+    }
+
+    @media screen and (min-width: 750px) {
+      #CustomHeroBanner-{{ section.id }}::before,
+      #CustomHeroBanner-{{ section.id }} .custom-hero-banner__media::before {
+        padding-bottom: {{ 1 | divided_by: desktop_aspect_ratio | times: 100 }}%;
+        content: '';
+        display: block;
+      }
+    }
+  {%- endif -%}
+
+  {%- if mobile_poster != blank and desktop_poster != blank and mobile_poster.id != desktop_poster.id and mobile_poster.presentation.focal_point != blank -%}
+    @media screen and (max-width: 749px) {
+      #CustomHeroBanner-{{ section.id }} .custom-hero-banner__poster-image {
+        object-position: {{ mobile_poster.presentation.focal_point }};
+      }
+    }
+  {%- endif -%}
+{%- endstyle -%}
+
+<custom-hero-banner
+  id="CustomHeroBanner-{{ section.id }}"
+  class="custom-hero-banner custom-hero-banner--content-align-{{ section.settings.desktop_content_alignment }} custom-hero-banner--content-align-mobile-{{ section.settings.mobile_content_alignment }} custom-hero-banner--{{ section.settings.hero_height }}{% if adapt_height %} custom-hero-banner--adapt{% endif %}{% unless has_media %} custom-hero-banner--placeholder{% endunless %}{% if section.settings.show_text_below %} custom-hero-banner--mobile-bottom{% endif %}{% if section.settings.show_text_box == false %} custom-hero-banner--desktop-transparent{% endif %}{% if show_playback_button %} custom-hero-banner--has-playback-button{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
+>
+  <div class="custom-hero-banner__media-container">
+    <div class="custom-hero-banner__media media{% unless has_media %} placeholder{% endunless %}">
+      {%- if desktop_poster != blank and mobile_poster != blank and mobile_poster.id != desktop_poster.id -%}
+        {%- liquid
+          assign desktop_poster_height = desktop_poster.width | divided_by: desktop_poster.aspect_ratio | round
+        -%}
+        <picture class="custom-hero-banner__picture">
+          <source
+            media="(max-width: 749px)"
+            srcset="
+              {{- mobile_poster | image_url: width: 375 }} 375w,
+              {{- mobile_poster | image_url: width: 550 }} 550w,
+              {{- mobile_poster | image_url: width: 750 }} 750w,
+              {{- mobile_poster | image_url: width: 1100 }} 1100w,
+              {{- mobile_poster | image_url: width: 1500 }} 1500w
+            "
+            sizes="100vw"
+          >
+          {{
+            desktop_poster
+            | image_url: width: 3840
+            | image_tag:
+              width: desktop_poster.width,
+              height: desktop_poster_height,
+              class: 'custom-hero-banner__poster-image',
+              sizes: '100vw',
+              widths: desktop_widths,
+              fetchpriority: fetch_priority
+          }}
+        </picture>
+      {%- elsif desktop_poster != blank -%}
+        {%- liquid
+          assign desktop_poster_height = desktop_poster.width | divided_by: desktop_poster.aspect_ratio | round
+        -%}
+        {{
+          desktop_poster
+          | image_url: width: 3840
+          | image_tag:
+            width: desktop_poster.width,
+            height: desktop_poster_height,
+            class: 'custom-hero-banner__poster-image',
+            sizes: '100vw',
+            widths: desktop_widths,
+            fetchpriority: fetch_priority
+        }}
+      {%- elsif mobile_poster != blank -%}
+        {%- liquid
+          assign mobile_poster_height = mobile_poster.width | divided_by: mobile_poster.aspect_ratio | round
+        -%}
+        {{
+          mobile_poster
+          | image_url: width: 1500
+          | image_tag:
+            width: mobile_poster.width,
+            height: mobile_poster_height,
+            class: 'custom-hero-banner__poster-image custom-hero-banner__poster--mobile-only',
+            sizes: '100vw',
+            widths: '375, 550, 750, 1100, 1500',
+            fetchpriority: fetch_priority
+        }}
+        {{ 'hero-apparel-1' | placeholder_svg_tag: 'placeholder-svg custom-hero-banner__placeholder--desktop-only' }}
+      {%- else -%}
+        {{ 'hero-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
+      {%- endif -%}
+
+      {%- if has_video -%}
+        <div class="custom-hero-banner__video-host" data-hero-video-host></div>
+      {%- endif -%}
+    </div>
+
+    {%- if show_playback_button -%}
+      <button
+        type="button"
+        class="custom-hero-banner__playback-button"
+        data-hero-playback-toggle
+        aria-label="Pause background video"
+        data-label-pause="Pause background video"
+        data-label-play="Play background video"
+      >
+        <span class="svg-wrapper custom-hero-banner__icon-pause" aria-hidden="true">
+          {{- 'icon-pause.svg' | inline_asset_content -}}
+        </span>
+        <span class="svg-wrapper custom-hero-banner__icon-play" aria-hidden="true">
+          {{- 'icon-play.svg' | inline_asset_content -}}
+        </span>
+      </button>
+    {%- endif -%}
+  </div>
+
+  <div class="custom-hero-banner__content custom-hero-banner__content--{{ section.settings.desktop_content_position }} page-width{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+    <div class="custom-hero-banner__box content-container content-container--full-width-mobile color-{{ section.settings.color_scheme }} gradient">
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when 'heading' -%}
+            {%- if block.settings.heading_tag == 'h1' -%}
+              <h1
+                class="custom-hero-banner__heading inline-richtext {{ block.settings.heading_size }}"
+                {{ block.shopify_attributes }}
+              >
+                {{ block.settings.heading }}
+              </h1>
+            {%- else -%}
+              <h2
+                class="custom-hero-banner__heading inline-richtext {{ block.settings.heading_size }}"
+                {{ block.shopify_attributes }}
+              >
+                {{ block.settings.heading }}
+              </h2>
+            {%- endif -%}
+          {%- when 'text' -%}
+            <div
+              class="custom-hero-banner__text rte {{ block.settings.text_style }}"
+              {{ block.shopify_attributes }}
+            >
+              <p>{{ block.settings.text }}</p>
+            </div>
+          {%- when 'buttons' -%}
+            <div
+              class="custom-hero-banner__buttons{% if block.settings.button_label_1 != blank and block.settings.button_label_2 != blank %} custom-hero-banner__buttons--multiple{% endif %}"
+              {{ block.shopify_attributes }}
+            >
+              {%- if block.settings.button_label_1 != blank -%}
+                <a
+                  {% if block.settings.button_link_1 == blank %}
+                    role="link" aria-disabled="true"
+                  {% else %}
+                    href="{{ block.settings.button_link_1 }}"
+                  {% endif %}
+                  class="button{% if block.settings.button_style_secondary_1 %} button--secondary{% else %} button--primary{% endif %}"
+                >
+                  {{- block.settings.button_label_1 | escape -}}
+                </a>
+              {%- endif -%}
+              {%- if block.settings.button_label_2 != blank -%}
+                <a
+                  {% if block.settings.button_link_2 == blank %}
+                    role="link" aria-disabled="true"
+                  {% else %}
+                    href="{{ block.settings.button_link_2 }}"
+                  {% endif %}
+                  class="button{% if block.settings.button_style_secondary_2 %} button--secondary{% else %} button--primary{% endif %}"
+                >
+                  {{- block.settings.button_label_2 | escape -}}
+                </a>
+              {%- endif -%}
+            </div>
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+  </div>
+
+  {%- if desktop_video != blank -%}
+    <template data-hero-video-template="desktop">
+      {{
+        desktop_video
+        | video_tag:
+          image_size: '1800x',
+          autoplay: true,
+          loop: true,
+          muted: true,
+          controls: false,
+          playsinline: true,
+          class: 'custom-hero-banner__video'
+      }}
+    </template>
+  {%- endif -%}
+
+  {%- if mobile_video != blank -%}
+    <template data-hero-video-template="mobile">
+      {{
+        mobile_video
+        | video_tag:
+          image_size: '1100x',
+          autoplay: true,
+          loop: true,
+          muted: true,
+          controls: false,
+          playsinline: true,
+          class: 'custom-hero-banner__video'
+      }}
+    </template>
+  {%- endif -%}
+</custom-hero-banner>
+
+{% schema %}
+{
+  "name": "Custom Hero (Image/Video)",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "video",
+      "id": "desktop_video",
+      "label": "Desktop video",
+      "info": "Shopify-hosted muted looping background video for desktop screens."
+    },
+    {
+      "type": "image_picker",
+      "id": "desktop_image",
+      "label": "Desktop image / video poster",
+      "info": "Displayed as the banner image or as the poster/fallback when a desktop video is set."
+    },
+    {
+      "type": "video",
+      "id": "mobile_video",
+      "label": "Mobile video (optional)",
+      "info": "Portrait Shopify-hosted video for screens under 750px. Falls back to desktop video if empty."
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile image / video poster (optional)",
+      "info": "Fallback/poster image for screens under 750px. Falls back to desktop image if empty."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_pause_button",
+      "default": true,
+      "label": "Show play/pause button",
+      "info": "Displays an accessible toggle button when a video is configured."
+    },
+    {
+      "type": "header",
+      "content": "Banner layout"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "unit": "%",
+      "label": "Overlay opacity",
+      "default": 0
+    },
+    {
+      "type": "select",
+      "id": "hero_height",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "Adapt to media"
+        },
+        {
+          "value": "small",
+          "label": "Small"
+        },
+        {
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "large",
+          "label": "Large"
+        }
+      ],
+      "default": "medium",
+      "label": "Banner height"
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "select",
+      "id": "desktop_content_position",
+      "options": [
+        {
+          "value": "top-left",
+          "label": "Top Left"
+        },
+        {
+          "value": "top-center",
+          "label": "Top Center"
+        },
+        {
+          "value": "top-right",
+          "label": "Top Right"
+        },
+        {
+          "value": "middle-left",
+          "label": "Middle Left"
+        },
+        {
+          "value": "middle-center",
+          "label": "Middle Center"
+        },
+        {
+          "value": "middle-right",
+          "label": "Middle Right"
+        },
+        {
+          "value": "bottom-left",
+          "label": "Bottom Left"
+        },
+        {
+          "value": "bottom-center",
+          "label": "Bottom Center"
+        },
+        {
+          "value": "bottom-right",
+          "label": "Bottom Right"
+        }
+      ],
+      "default": "middle-center",
+      "label": "Desktop content position"
+    },
+    {
+      "type": "select",
+      "id": "desktop_content_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center",
+      "label": "Desktop content alignment"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_text_box",
+      "default": true,
+      "label": "Show container on desktop"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "Mobile layout"
+    },
+    {
+      "type": "select",
+      "id": "mobile_content_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center",
+      "label": "Mobile content alignment"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_text_below",
+      "default": true,
+      "label": "Stack content below media on mobile"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "heading",
+      "name": "Heading",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "default": "Hero banner",
+          "label": "Heading"
+        },
+        {
+          "type": "select",
+          "id": "heading_tag",
+          "options": [
+            {
+              "value": "h1",
+              "label": "H1 (use only once per page)"
+            },
+            {
+              "value": "h2",
+              "label": "H2"
+            }
+          ],
+          "default": "h2",
+          "label": "Heading tag",
+          "info": "Choose H1 for the primary page heading, or H2 to avoid duplicate H1 tags."
+        },
+        {
+          "type": "select",
+          "id": "heading_size",
+          "options": [
+            {
+              "value": "h2",
+              "label": "Small"
+            },
+            {
+              "value": "h1",
+              "label": "Medium"
+            },
+            {
+              "value": "h0",
+              "label": "Large"
+            },
+            {
+              "value": "hxl",
+              "label": "Extra large"
+            },
+            {
+              "value": "hxxl",
+              "label": "Double extra large"
+            }
+          ],
+          "default": "h1",
+          "label": "Heading size"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "text",
+          "default": "Give customers details about the hero image, video, or content on the template.",
+          "label": "Text"
+        },
+        {
+          "type": "select",
+          "id": "text_style",
+          "options": [
+            {
+              "value": "body",
+              "label": "Body"
+            },
+            {
+              "value": "subtitle",
+              "label": "Subtitle"
+            },
+            {
+              "value": "caption-with-letter-spacing",
+              "label": "Uppercase"
+            }
+          ],
+          "default": "body",
+          "label": "Text style"
+        }
+      ]
+    },
+    {
+      "type": "buttons",
+      "name": "Buttons",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Button 1"
+        },
+        {
+          "type": "text",
+          "id": "button_label_1",
+          "default": "Shop now",
+          "label": "Label",
+          "info": "Leave blank to hide"
+        },
+        {
+          "type": "url",
+          "id": "button_link_1",
+          "label": "Link"
+        },
+        {
+          "type": "checkbox",
+          "id": "button_style_secondary_1",
+          "default": false,
+          "label": "Use outline button style"
+        },
+        {
+          "type": "header",
+          "content": "Button 2"
+        },
+        {
+          "type": "text",
+          "id": "button_label_2",
+          "label": "Label",
+          "info": "Leave blank to hide"
+        },
+        {
+          "type": "url",
+          "id": "button_link_2",
+          "label": "Link"
+        },
+        {
+          "type": "checkbox",
+          "id": "button_style_secondary_2",
+          "default": false,
+          "label": "Use outline button style"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom Hero (Image/Video)",
+      "blocks": [
+        {
+          "type": "heading"
+        },
+        {
+          "type": "text"
+        },
+        {
+          "type": "buttons"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
