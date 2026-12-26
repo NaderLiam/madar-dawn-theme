@@ -20,6 +20,25 @@
   assign columns_desktop = section.settings.columns_desktop | plus: 0
   assign image_sizes = '(min-width: 990px) calc((min(100vw, var(--page-width, 120rem)) - 10rem) / ' | append: columns_desktop | append: '), (min-width: 750px) 33vw, 76vw'
   assign lightbox_index = 0
+
+  assign show_controls = section.settings.show_slider_controls
+  assign controls_position = section.settings.controls_position
+  assign pagination_style = section.settings.pagination_style
+  assign show_side_arrows = false
+  assign show_bottom_bar = false
+  assign show_bottom_arrows = false
+
+  if show_controls
+    if controls_position == 'side_arrows' or controls_position == 'both'
+      assign show_side_arrows = true
+    endif
+    if controls_position == 'bottom_bar'
+      assign show_bottom_bar = true
+      assign show_bottom_arrows = true
+    elsif controls_position == 'both' and pagination_style != 'none'
+      assign show_bottom_bar = true
+    endif
+  endif
 -%}
 
 <div class="color-{{ section.settings.color_scheme }} isolate gradient">
@@ -44,7 +63,7 @@
     {%- endif -%}
 
     <custom-whatsapp-feedback
-      class="custom-whatsapp-feedback__container page-width"
+      class="custom-whatsapp-feedback__container page-width{% unless section.settings.show_controls_mobile %} custom-whatsapp-feedback--hide-controls-mobile{% endunless %}{% unless section.settings.arrows_always_visible %} custom-whatsapp-feedback--arrows-hover-only{% endunless %}"
       data-enable-lightbox="{{ section.settings.enable_lightbox }}"
       style="--cwf-columns-desktop: {{ section.settings.columns_desktop }}; --cwf-aspect-ratio: {{ section.settings.card_aspect_ratio }}; --cwf-card-radius: {{ section.settings.card_radius }}px;"
     >
@@ -181,12 +200,12 @@
           {%- endfor -%}
         </ul>
 
-        {%- if section.settings.show_arrows -%}
+        {%- if show_side_arrows -%}
           <button
             type="button"
             class="custom-whatsapp-feedback__arrow custom-whatsapp-feedback__arrow--prev"
             data-slider-prev
-            aria-label="{{ 'general.slider.previous_slide' | t }}"
+            aria-label="Previous slide"
             aria-controls="CustomWhatsappFeedbackTrack-{{ section.id }}"
             disabled
           >
@@ -198,7 +217,7 @@
             type="button"
             class="custom-whatsapp-feedback__arrow custom-whatsapp-feedback__arrow--next"
             data-slider-next
-            aria-label="{{ 'general.slider.next_slide' | t }}"
+            aria-label="Next slide"
             aria-controls="CustomWhatsappFeedbackTrack-{{ section.id }}"
           >
             <span class="svg-wrapper" aria-hidden="true">
@@ -207,6 +226,64 @@
           </button>
         {%- endif -%}
       </div>
+
+      {%- if show_bottom_bar -%}
+        <div class="custom-whatsapp-feedback__controls" data-slider-controls>
+          {%- if show_bottom_arrows -%}
+            <button
+              type="button"
+              class="custom-whatsapp-feedback__control-btn custom-whatsapp-feedback__control-btn--prev"
+              data-slider-prev
+              aria-label="Previous slide"
+              aria-controls="CustomWhatsappFeedbackTrack-{{ section.id }}"
+              disabled
+            >
+              <span class="svg-wrapper" aria-hidden="true">
+                {{- 'icon-caret.svg' | inline_asset_content -}}
+              </span>
+            </button>
+          {%- endif -%}
+
+          {%- if pagination_style == 'counter' -%}
+            <div class="custom-whatsapp-feedback__counter" data-slider-counter aria-live="polite">
+              <span data-slider-current>1</span>
+              <span aria-hidden="true"> / </span>
+              <span class="visually-hidden">{{ 'general.slider.of' | t }}</span>
+              <span data-slider-total>{{ section.blocks.size }}</span>
+            </div>
+          {%- elsif pagination_style == 'dots' -%}
+            <div class="custom-whatsapp-feedback__dots" data-slider-dots role="group" aria-label="Slide pagination">
+              {%- for block in section.blocks -%}
+                <button
+                  type="button"
+                  class="custom-whatsapp-feedback__dot{% if forloop.first %} is-active{% endif %}"
+                  data-slider-dot
+                  data-slide-index="{{ forloop.index0 }}"
+                  aria-label="Go to slide {{ forloop.index }}"
+                  aria-controls="CustomWhatsappFeedbackTrack-{{ section.id }}"
+                  {% if forloop.first %}aria-current="true"{% endif %}
+                >
+                  <span class="custom-whatsapp-feedback__dot-pill" aria-hidden="true"></span>
+                </button>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+
+          {%- if show_bottom_arrows -%}
+            <button
+              type="button"
+              class="custom-whatsapp-feedback__control-btn custom-whatsapp-feedback__control-btn--next"
+              data-slider-next
+              aria-label="Next slide"
+              aria-controls="CustomWhatsappFeedbackTrack-{{ section.id }}"
+            >
+              <span class="svg-wrapper" aria-hidden="true">
+                {{- 'icon-caret.svg' | inline_asset_content -}}
+              </span>
+            </button>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
 
       {%- if section.settings.enable_lightbox -%}
         <div
@@ -394,19 +471,76 @@
     },
     {
       "type": "header",
-      "content": "Controls"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_arrows",
-      "default": true,
-      "label": "Show navigation arrows"
+      "content": "Lightbox"
     },
     {
       "type": "checkbox",
       "id": "enable_lightbox",
       "default": true,
       "label": "Enable full-screen lightbox"
+    },
+    {
+      "type": "header",
+      "content": "Slider controls"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_slider_controls",
+      "default": true,
+      "label": "Show slider controls"
+    },
+    {
+      "type": "select",
+      "id": "controls_position",
+      "label": "Controls position",
+      "options": [
+        {
+          "value": "bottom_bar",
+          "label": "Bottom bar"
+        },
+        {
+          "value": "side_arrows",
+          "label": "Side floating arrows"
+        },
+        {
+          "value": "both",
+          "label": "Side arrows + bottom pagination"
+        }
+      ],
+      "default": "bottom_bar"
+    },
+    {
+      "type": "select",
+      "id": "pagination_style",
+      "label": "Pagination style",
+      "options": [
+        {
+          "value": "counter",
+          "label": "Counter (1 / N)"
+        },
+        {
+          "value": "dots",
+          "label": "Pagination dots"
+        },
+        {
+          "value": "none",
+          "label": "Arrows only (none)"
+        }
+      ],
+      "default": "counter"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_controls_mobile",
+      "default": true,
+      "label": "Show controls on mobile"
+    },
+    {
+      "type": "checkbox",
+      "id": "arrows_always_visible",
+      "default": true,
+      "label": "Always keep arrows visible",
+      "info": "Uncheck to reveal arrows only on hover on desktop."
     },
     {
       "type": "header",

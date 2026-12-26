@@ -96,9 +96,18 @@
           this.dragAnchorX = 0;
           this.dragAnchorScroll = 0;
           this.scrollRaf = null;
+          this.initRaf = null;
           this.suppressClickTimer = null;
           this.resizeObserver = null;
           this.reducedMotionMql = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+          // Slider controls
+          this.prevButtons = [];
+          this.nextButtons = [];
+          this.dotButtons = [];
+          this.controlsBar = null;
+          this.counterCurrent = null;
+          this.counterTotal = null;
 
           // Playback state
           this.playbackMode = 'lightbox';
@@ -122,14 +131,20 @@
           // Bound handlers
           this.boundOnPrevClick = this.onPrevClick.bind(this);
           this.boundOnNextClick = this.onNextClick.bind(this);
+          this.boundOnDotClick = this.onDotClick.bind(this);
+          this.boundStopControlEvent = (event) => {
+            event.stopPropagation();
+          };
           this.boundOnScroll = this.onScroll.bind(this);
-          this.boundOnResize = this.updateArrows.bind(this);
+          this.boundOnResize = this.scheduleUpdateControls.bind(this);
+          this.boundOnMediaLoad = this.scheduleUpdateControls.bind(this);
           this.boundOnMouseDown = this.onMouseDown.bind(this);
           this.boundOnMouseMove = this.onMouseMove.bind(this);
           this.boundEndDrag = this.endDrag.bind(this);
           this.boundOnDragStart = this.onDragStart.bind(this);
           this.boundOnClickCapture = this.onClickCapture.bind(this);
           this.boundOnBlockSelect = this.onBlockSelect.bind(this);
+          this.boundOnSectionLoad = this.onSectionLoad.bind(this);
           this.boundOnExternalPlay = this.onExternalPlay.bind(this);
 
           this.boundOnTriggerClick = this.onTriggerClick.bind(this);
@@ -146,18 +161,32 @@
           this.track = this.querySelector('[data-slider-track]');
           if (!this.track) return;
 
-          this.prevButton = this.querySelector('[data-slider-prev]');
-          this.nextButton = this.querySelector('[data-slider-next]');
+          this.prevButtons = Array.from(this.querySelectorAll('[data-slider-prev]'));
+          this.nextButtons = Array.from(this.querySelectorAll('[data-slider-next]'));
+          this.controlsBar = this.querySelector('[data-slider-controls]');
+          this.counterCurrent = this.querySelector('[data-slider-current]');
+          this.counterTotal = this.querySelector('[data-slider-total]');
+          this.dotButtons = Array.from(this.querySelectorAll('[data-slider-dot]'));
           this.playbackMode = this.dataset.playbackMode === 'inline' ? 'inline' : 'lightbox';
 
-          if (this.prevButton) {
-            this.prevButton.addEventListener('click', this.boundOnPrevClick);
-          }
-          if (this.nextButton) {
-            this.nextButton.addEventListener('click', this.boundOnNextClick);
-          }
+          this.prevButtons.forEach((button) => {
+            button.addEventListener('click', this.boundOnPrevClick);
+            button.addEventListener('mousedown', this.boundStopControlEvent);
+            button.addEventListener('pointerdown', this.boundStopControlEvent);
+          });
+          this.nextButtons.forEach((button) => {
+            button.addEventListener('click', this.boundOnNextClick);
+            button.addEventListener('mousedown', this.boundStopControlEvent);
+            button.addEventListener('pointerdown', this.boundStopControlEvent);
+          });
+          this.dotButtons.forEach((dot) => {
+            dot.addEventListener('click', this.boundOnDotClick);
+            dot.addEventListener('mousedown', this.boundStopControlEvent);
+            dot.addEventListener('pointerdown', this.boundStopControlEvent);
+          });
 
           this.track.addEventListener('scroll', this.boundOnScroll, { passive: true });
+          this.track.addEventListener('load', this.boundOnMediaLoad, true);
           this.track.addEventListener('mousedown', this.boundOnMouseDown);
           this.track.addEventListener('mousemove', this.boundOnMouseMove);
           this.track.addEventListener('mouseleave', this.boundEndDrag);
@@ -165,6 +194,7 @@
           this.track.addEventListener('click', this.boundOnClickCapture, true);
 
           document.addEventListener('shopify:block:select', this.boundOnBlockSelect);
+          document.addEventListener('shopify:section:load', this.boundOnSectionLoad);
           window.addEventListener(PLAY_EVENT, this.boundOnExternalPlay);
 
           if (typeof ResizeObserver === 'function') {
@@ -179,22 +209,39 @@
           }
 
           this.setupVideos();
-          this.updateArrows();
+          this.updateControls();
+          this.initRaf = window.requestAnimationFrame(() => {
+            this.initRaf = null;
+            this.updateControls();
+          });
         }
 
         disconnectedCallback() {
           this.stopInlineVideo(false);
           this.closeLightbox(false);
 
-          if (this.prevButton) {
-            this.prevButton.removeEventListener('click', this.boundOnPrevClick);
-          }
-          if (this.nextButton) {
-            this.nextButton.removeEventListener('click', this.boundOnNextClick);
-          }
+          this.prevButtons.forEach((button) => {
+            button.removeEventListener('click', this.boundOnPrevClick);
+            button.removeEventListener('mousedown', this.boundStopControlEvent);
+            button.removeEventListener('pointerdown', this.boundStopControlEvent);
+          });
+          this.nextButtons.forEach((button) => {
+            button.removeEventListener('click', this.boundOnNextClick);
+            button.removeEventListener('mousedown', this.boundStopControlEvent);
+            button.removeEventListener('pointerdown', this.boundStopControlEvent);
+          });
+          this.dotButtons.forEach((dot) => {
+            dot.removeEventListener('click', this.boundOnDotClick);
+            dot.removeEventListener('mousedown', this.boundStopControlEvent);
+            dot.removeEventListener('pointerdown', this.boundStopControlEvent);
+          });
+          this.prevButtons = [];
+          this.nextButtons = [];
+          this.dotButtons = [];
 
           if (this.track) {
             this.track.removeEventListener('scroll', this.boundOnScroll);
+            this.track.removeEventListener('load', this.boundOnMediaLoad, true);
             this.track.removeEventListener('mousedown', this.boundOnMouseDown);
             this.track.removeEventListener('mousemove', this.boundOnMouseMove);
             this.track.removeEventListener('mouseleave', this.boundEndDrag);
@@ -206,6 +253,7 @@
           this.teardownVideos();
 
           document.removeEventListener('shopify:block:select', this.boundOnBlockSelect);
+          document.removeEventListener('shopify:section:load', this.boundOnSectionLoad);
           window.removeEventListener(PLAY_EVENT, this.boundOnExternalPlay);
           window.removeEventListener('mouseup', this.boundEndDrag);
           window.removeEventListener('blur', this.boundEndDrag);
@@ -219,6 +267,11 @@
           if (this.scrollRaf !== null) {
             window.cancelAnimationFrame(this.scrollRaf);
             this.scrollRaf = null;
+          }
+
+          if (this.initRaf !== null) {
+            window.cancelAnimationFrame(this.initRaf);
+            this.initRaf = null;
           }
 
           if (this.suppressClickTimer !== null) {
@@ -284,8 +337,12 @@
           }
         }
 
+        getSlides() {
+          return this.track ? Array.from(this.track.querySelectorAll('.custom-ugc-videos__slide')) : [];
+        }
+
         getStepSize() {
-          const slides = this.track.querySelectorAll('.custom-ugc-videos__slide');
+          const slides = this.getSlides();
           if (slides.length >= 2) {
             const distance = Math.abs(
               slides[1].getBoundingClientRect().left - slides[0].getBoundingClientRect().left
@@ -299,25 +356,80 @@
           return this.track.clientWidth * 0.8;
         }
 
+        getTotalPositions(maxScroll, stepSize) {
+          if (maxScroll <= SCROLL_TOLERANCE || stepSize <= 0) return 1;
+          const slidesCount = this.getSlides().length || 1;
+          const effectiveOverflow = Math.max(0, maxScroll - stepSize * 0.15);
+          return Math.min(slidesCount, Math.max(2, Math.ceil(effectiveOverflow / stepSize) + 1));
+        }
+
+        getCurrentIndex(current, maxScroll, stepSize, totalPositions) {
+          if (totalPositions <= 1 || current <= SCROLL_TOLERANCE) return 0;
+          if (current >= maxScroll - SCROLL_TOLERANCE) return totalPositions - 1;
+          return Math.min(totalPositions - 1, Math.max(0, Math.round(current / stepSize)));
+        }
+
+        scrollToIndex(index) {
+          const maxScroll = this.getMaxScroll();
+          const stepSize = this.getStepSize();
+          const totalPositions = this.getTotalPositions(maxScroll, stepSize);
+          const targetIndex = Math.min(totalPositions - 1, Math.max(0, index));
+          const targetOffset =
+            targetIndex >= totalPositions - 1 ? maxScroll : Math.min(maxScroll, targetIndex * stepSize);
+          this.setNormalizedScrollLeft(targetOffset, true);
+        }
+
         onPrevClick(event) {
           event.preventDefault();
-          this.setNormalizedScrollLeft(this.getNormalizedScrollLeft() - this.getStepSize(), true);
+          event.stopPropagation();
+          const maxScroll = this.getMaxScroll();
+          const stepSize = this.getStepSize();
+          const totalPositions = this.getTotalPositions(maxScroll, stepSize);
+          const currentIndex = this.getCurrentIndex(
+            this.getNormalizedScrollLeft(),
+            maxScroll,
+            stepSize,
+            totalPositions
+          );
+          this.scrollToIndex(currentIndex - 1);
         }
 
         onNextClick(event) {
           event.preventDefault();
-          this.setNormalizedScrollLeft(this.getNormalizedScrollLeft() + this.getStepSize(), true);
+          event.stopPropagation();
+          const maxScroll = this.getMaxScroll();
+          const stepSize = this.getStepSize();
+          const totalPositions = this.getTotalPositions(maxScroll, stepSize);
+          const currentIndex = this.getCurrentIndex(
+            this.getNormalizedScrollLeft(),
+            maxScroll,
+            stepSize,
+            totalPositions
+          );
+          this.scrollToIndex(currentIndex + 1);
         }
 
-        onScroll() {
+        onDotClick(event) {
+          event.preventDefault();
+          event.stopPropagation();
+          const targetIndex = Number.parseInt(event.currentTarget.dataset.slideIndex || '0', 10);
+          if (Number.isNaN(targetIndex)) return;
+          this.scrollToIndex(targetIndex);
+        }
+
+        scheduleUpdateControls() {
           if (this.scrollRaf !== null) return;
           this.scrollRaf = window.requestAnimationFrame(() => {
             this.scrollRaf = null;
-            this.updateArrows();
+            this.updateControls();
           });
         }
 
-        updateArrows() {
+        onScroll() {
+          this.scheduleUpdateControls();
+        }
+
+        updateControls() {
           if (!this.track) return;
 
           const maxScroll = this.getMaxScroll();
@@ -325,16 +437,49 @@
 
           this.classList.toggle('custom-ugc-videos--no-overflow', !hasOverflow);
 
-          if (!this.prevButton || !this.nextButton) return;
-
-          this.prevButton.hidden = !hasOverflow;
-          this.nextButton.hidden = !hasOverflow;
+          this.prevButtons.forEach((button) => {
+            button.hidden = !hasOverflow;
+          });
+          this.nextButtons.forEach((button) => {
+            button.hidden = !hasOverflow;
+          });
+          if (this.controlsBar) {
+            this.controlsBar.hidden = !hasOverflow;
+          }
 
           if (!hasOverflow) return;
 
+          const stepSize = this.getStepSize();
+          const totalPositions = this.getTotalPositions(maxScroll, stepSize);
           const current = this.getNormalizedScrollLeft();
-          this.prevButton.disabled = current <= SCROLL_TOLERANCE;
-          this.nextButton.disabled = current >= maxScroll - SCROLL_TOLERANCE;
+          const currentIndex = this.getCurrentIndex(current, maxScroll, stepSize, totalPositions);
+          const atStart = current <= SCROLL_TOLERANCE;
+          const atEnd = current >= maxScroll - SCROLL_TOLERANCE;
+
+          this.prevButtons.forEach((button) => {
+            button.disabled = atStart;
+          });
+          this.nextButtons.forEach((button) => {
+            button.disabled = atEnd;
+          });
+
+          if (this.counterCurrent) {
+            this.counterCurrent.textContent = String(currentIndex + 1);
+          }
+          if (this.counterTotal) {
+            this.counterTotal.textContent = String(totalPositions);
+          }
+
+          this.dotButtons.forEach((dot, idx) => {
+            dot.hidden = idx >= totalPositions;
+            const isActive = idx === currentIndex;
+            dot.classList.toggle('is-active', isActive);
+            if (isActive) {
+              dot.setAttribute('aria-current', 'true');
+            } else {
+              dot.removeAttribute('aria-current');
+            }
+          });
         }
 
         onDragStart(event) {
@@ -377,7 +522,7 @@
             : this.dragAnchorScroll - moveDelta;
 
           this.setNormalizedScrollLeft(nextOffset, false);
-          this.updateArrows();
+          this.updateControls();
         }
 
         endDrag() {
@@ -400,7 +545,7 @@
             this.hasDragged = false;
           }
 
-          this.updateArrows();
+          this.updateControls();
         }
 
         onClickCapture(event) {
@@ -426,6 +571,13 @@
             block: 'nearest',
             inline: 'center',
           });
+          this.scheduleUpdateControls();
+        }
+
+        onSectionLoad(event) {
+          if (event.target && event.target.contains(this)) {
+            this.scheduleUpdateControls();
+          }
         }
 
         /* Video setup & teardown */
