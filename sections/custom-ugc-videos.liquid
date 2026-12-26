@@ -1,0 +1,577 @@
+{{ 'custom-ugc-videos.css' | asset_url | stylesheet_tag }}
+
+<script src="{{ 'custom-ugc-videos.js' | asset_url }}" defer="defer"></script>
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.section_padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.section_padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.section_padding_top }}px;
+      padding-bottom: {{ section.settings.section_padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- liquid
+  assign columns_desktop = section.settings.columns_desktop | plus: 0
+  assign image_sizes = '(min-width: 990px) calc((min(100vw, var(--page-width, 120rem)) - 10rem) / ' | append: columns_desktop | append: '), (min-width: 750px) 33vw, 74vw'
+  assign playable_index = 0
+-%}
+
+<div class="color-{{ section.settings.color_scheme }} isolate gradient">
+  <div
+    class="custom-ugc-videos section-{{ section.id }}-padding"
+    id="CustomUgcVideos-{{ section.id }}"
+    data-id="{{ section.id }}"
+  >
+    {%- if section.settings.heading != blank or section.settings.subheading != blank -%}
+      <div class="custom-ugc-videos__header page-width">
+        {%- if section.settings.heading != blank -%}
+          <h2 class="title inline-richtext {{ section.settings.heading_size }} custom-ugc-videos__heading{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+            {{ section.settings.heading }}
+          </h2>
+        {%- endif -%}
+        {%- if section.settings.subheading != blank -%}
+          <p class="custom-ugc-videos__subheading inline-richtext{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+            {{ section.settings.subheading }}
+          </p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <custom-ugc-videos
+      class="custom-ugc-videos__container page-width"
+      data-playback-mode="{{ section.settings.playback_mode }}"
+      style="--cuv-columns-desktop: {{ section.settings.columns_desktop }}; --cuv-aspect-ratio: {{ section.settings.card_aspect_ratio }}; --cuv-card-radius: {{ section.settings.card_radius }}px;"
+    >
+      <div class="custom-ugc-videos__viewport">
+        <ul
+          id="CustomUgcVideosTrack-{{ section.id }}"
+          class="custom-ugc-videos__track"
+          role="list"
+          tabindex="0"
+          aria-label="{{ section.settings.heading | default: 'UGC videos' | strip_html | escape }}"
+          data-slider-track
+        >
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign ugc_video = block.settings.video
+              assign caption = block.settings.caption | strip
+              assign creator_name = block.settings.creator_name | strip
+              assign linked_product = block.settings.product
+
+              assign video_src = ''
+              assign video_mime = ''
+              assign best_mp4_height = -1
+              assign fallback_src = ''
+              assign fallback_mime = ''
+
+              if ugc_video != blank and ugc_video.sources.size > 0
+                for source in ugc_video.sources
+                  if fallback_src == '' and source.url != blank
+                    assign fallback_src = source.url
+                    assign fallback_mime = source.mime_type
+                  endif
+
+                  if source.format == 'mp4' or source.mime_type == 'video/mp4'
+                    assign source_height = source.height | default: 0
+                    if source_height >= best_mp4_height and source.url != blank
+                      assign best_mp4_height = source_height
+                      assign video_src = source.url
+                      assign video_mime = source.mime_type | default: 'video/mp4'
+                    endif
+                  endif
+                endfor
+
+                if video_src == ''
+                  assign video_src = fallback_src
+                  assign video_mime = fallback_mime
+                endif
+              endif
+
+              assign poster_image = block.settings.cover_image | default: ugc_video.preview_image
+              assign poster_url = ''
+              if poster_image != blank
+                assign poster_url = poster_image | image_url: width: 900
+              endif
+
+              assign poster_alt = poster_image.alt | strip
+              if poster_alt == blank
+                if caption != blank
+                  assign poster_alt = caption
+                elsif creator_name != blank
+                  assign poster_alt = creator_name
+                elsif linked_product != blank
+                  assign poster_alt = linked_product.title
+                else
+                  assign poster_alt = 'Customer video'
+                endif
+              endif
+
+              assign trigger_label = poster_alt
+
+              assign product_title = ''
+              assign product_url = ''
+              assign product_price = ''
+              assign product_thumb_url = ''
+              if linked_product != blank
+                assign product_title = linked_product.title
+                assign product_url = linked_product.url
+                assign product_price = linked_product.price | money
+                if linked_product.featured_image != blank
+                  assign product_thumb_url = linked_product.featured_image | image_url: width: 160
+                endif
+              endif
+
+              assign has_info = false
+              if creator_name != blank or caption != blank
+                assign has_info = true
+              endif
+
+              assign has_overlay = false
+              if has_info or linked_product != blank
+                assign has_overlay = true
+              endif
+            -%}
+
+            <li
+              class="custom-ugc-videos__slide{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+              {{ block.shopify_attributes }}
+              {% if settings.animations_reveal_on_scroll %}
+                data-cascade
+                style="--animation-order: {{ forloop.index }};"
+              {% endif %}
+            >
+              <article
+                class="custom-ugc-videos__card{% if video_src == blank %} custom-ugc-videos__card--empty{% endif %}"
+                data-ugc-card
+              >
+                <div class="custom-ugc-videos__media">
+                  {%- if poster_image != blank -%}
+                    {{
+                      poster_image
+                      | image_url: width: 1000
+                      | image_tag:
+                        loading: 'lazy',
+                        widths: '320, 480, 640, 800, 1000',
+                        sizes: image_sizes,
+                        class: 'custom-ugc-videos__poster',
+                        alt: poster_alt
+                    }}
+                  {%- else -%}
+                    <div class="custom-ugc-videos__placeholder" aria-hidden="true">
+                      <span class="custom-ugc-videos__placeholder-label">Add vertical video</span>
+                    </div>
+                  {%- endif -%}
+
+                  <div class="custom-ugc-videos__scrim" aria-hidden="true"></div>
+
+                  {%- if video_src != blank -%}
+                    <button
+                      type="button"
+                      class="custom-ugc-videos__trigger"
+                      data-video-trigger
+                      data-video-index="{{ playable_index }}"
+                      data-video-src="{{ video_src | escape }}"
+                      data-video-type="{{ video_mime | escape }}"
+                      data-poster="{{ poster_url | escape }}"
+                      data-caption="{{ caption | escape }}"
+                      data-creator="{{ creator_name | escape }}"
+                      data-product-title="{{ product_title | escape }}"
+                      data-product-price="{{ product_price | escape }}"
+                      data-product-url="{{ product_url | escape }}"
+                      data-product-image="{{ product_thumb_url | escape }}"
+                      aria-label="Play video: {{ trigger_label | escape }}"
+                    >
+                      <span class="custom-ugc-videos__play-btn" aria-hidden="true">
+                        <span class="svg-wrapper">
+                          {{- 'icon-play.svg' | inline_asset_content -}}
+                        </span>
+                      </span>
+                    </button>
+                    {%- assign playable_index = playable_index | plus: 1 -%}
+
+                    {%- if section.settings.playback_mode == 'inline' -%}
+                      <div class="custom-ugc-videos__inline-host" data-inline-host hidden></div>
+                      <button
+                        type="button"
+                        class="custom-ugc-videos__inline-close"
+                        data-inline-close
+                        aria-label="{{ 'accessibility.close' | t }}"
+                        hidden
+                      >
+                        <span class="svg-wrapper" aria-hidden="true">
+                          {{- 'icon-close.svg' | inline_asset_content -}}
+                        </span>
+                      </button>
+                    {%- endif -%}
+                  {%- else -%}
+                    <span
+                      class="custom-ugc-videos__play-btn custom-ugc-videos__play-btn--inactive"
+                      aria-hidden="true"
+                    >
+                      <span class="svg-wrapper">
+                        {{- 'icon-play.svg' | inline_asset_content -}}
+                      </span>
+                    </span>
+                  {%- endif -%}
+
+                  {%- if has_overlay -%}
+                    <div class="custom-ugc-videos__overlay">
+                      {%- if has_info -%}
+                        <div class="custom-ugc-videos__info">
+                          {%- if creator_name != blank -%}
+                            <span class="custom-ugc-videos__creator">{{ creator_name | escape }}</span>
+                          {%- endif -%}
+                          {%- if caption != blank -%}
+                            <p class="custom-ugc-videos__caption">{{ caption | escape }}</p>
+                          {%- endif -%}
+                        </div>
+                      {%- endif -%}
+
+                      {%- if linked_product != blank -%}
+                        <a
+                          href="{{ linked_product.url }}"
+                          class="custom-ugc-videos__product-bar"
+                          data-product-link
+                        >
+                          {%- if linked_product.featured_image != blank -%}
+                            {{
+                              linked_product.featured_image
+                              | image_url: width: 120
+                              | image_tag:
+                                loading: 'lazy',
+                                widths: '80, 120',
+                                sizes: '40px',
+                                class: 'custom-ugc-videos__product-thumb',
+                                alt: linked_product.title
+                            }}
+                          {%- endif -%}
+                          <span class="custom-ugc-videos__product-meta">
+                            <span class="custom-ugc-videos__product-title">{{ linked_product.title | escape }}</span>
+                            <span class="custom-ugc-videos__product-price">{{ product_price }}</span>
+                          </span>
+                          <span class="custom-ugc-videos__product-arrow svg-wrapper" aria-hidden="true">
+                            {{- 'icon-arrow.svg' | inline_asset_content -}}
+                          </span>
+                        </a>
+                      {%- endif -%}
+                    </div>
+                  {%- endif -%}
+                </div>
+              </article>
+            </li>
+          {%- endfor -%}
+        </ul>
+
+        {%- if section.settings.show_arrows -%}
+          <button
+            type="button"
+            class="custom-ugc-videos__arrow custom-ugc-videos__arrow--prev"
+            data-slider-prev
+            aria-label="{{ 'general.slider.previous_slide' | t }}"
+            aria-controls="CustomUgcVideosTrack-{{ section.id }}"
+            disabled
+          >
+            <span class="svg-wrapper" aria-hidden="true">
+              {{- 'icon-caret.svg' | inline_asset_content -}}
+            </span>
+          </button>
+          <button
+            type="button"
+            class="custom-ugc-videos__arrow custom-ugc-videos__arrow--next"
+            data-slider-next
+            aria-label="{{ 'general.slider.next_slide' | t }}"
+            aria-controls="CustomUgcVideosTrack-{{ section.id }}"
+          >
+            <span class="svg-wrapper" aria-hidden="true">
+              {{- 'icon-caret.svg' | inline_asset_content -}}
+            </span>
+          </button>
+        {%- endif -%}
+      </div>
+
+      {%- if section.settings.playback_mode == 'lightbox' -%}
+        <div
+          class="custom-ugc-videos__lightbox"
+          data-lightbox-modal
+          role="dialog"
+          aria-modal="true"
+          aria-label="{{ section.settings.heading | default: 'UGC video player' | strip_html | escape }}"
+          hidden
+        >
+          <div class="custom-ugc-videos__lightbox-topbar">
+            <span class="custom-ugc-videos__lightbox-counter" data-lightbox-counter aria-live="polite"></span>
+            <button
+              type="button"
+              class="custom-ugc-videos__lightbox-btn custom-ugc-videos__lightbox-close"
+              data-lightbox-close
+              aria-label="{{ 'accessibility.close' | t }}"
+            >
+              <span class="svg-wrapper" aria-hidden="true">
+                {{- 'icon-close.svg' | inline_asset_content -}}
+              </span>
+            </button>
+          </div>
+
+          <div class="custom-ugc-videos__lightbox-stage">
+            <button
+              type="button"
+              class="custom-ugc-videos__lightbox-btn custom-ugc-videos__lightbox-arrow custom-ugc-videos__lightbox-arrow--prev"
+              data-lightbox-prev
+              aria-label="{{ 'general.slider.previous_slide' | t }}"
+            >
+              <span class="svg-wrapper" aria-hidden="true">
+                {{- 'icon-caret.svg' | inline_asset_content -}}
+              </span>
+            </button>
+
+            <div class="custom-ugc-videos__lightbox-player">
+              <div class="custom-ugc-videos__lightbox-video-host" data-lightbox-video-host></div>
+            </div>
+
+            <button
+              type="button"
+              class="custom-ugc-videos__lightbox-btn custom-ugc-videos__lightbox-arrow custom-ugc-videos__lightbox-arrow--next"
+              data-lightbox-next
+              aria-label="{{ 'general.slider.next_slide' | t }}"
+            >
+              <span class="svg-wrapper" aria-hidden="true">
+                {{- 'icon-caret.svg' | inline_asset_content -}}
+              </span>
+            </button>
+          </div>
+
+          <div class="custom-ugc-videos__lightbox-footer" data-lightbox-footer hidden>
+            <div class="custom-ugc-videos__lightbox-text" data-lightbox-text hidden>
+              <span class="custom-ugc-videos__lightbox-creator" data-lightbox-creator hidden></span>
+              <p class="custom-ugc-videos__lightbox-caption" data-lightbox-caption hidden></p>
+            </div>
+            <a
+              class="custom-ugc-videos__lightbox-product"
+              data-lightbox-product
+              hidden
+            >
+              <span class="custom-ugc-videos__lightbox-product-thumb" data-lightbox-product-thumb hidden></span>
+              <span class="custom-ugc-videos__product-meta">
+                <span class="custom-ugc-videos__product-title" data-lightbox-product-title></span>
+                <span class="custom-ugc-videos__product-price" data-lightbox-product-price></span>
+              </span>
+              <span class="custom-ugc-videos__product-arrow svg-wrapper" aria-hidden="true">
+                {{- 'icon-arrow.svg' | inline_asset_content -}}
+              </span>
+            </a>
+          </div>
+        </div>
+      {%- endif -%}
+    </custom-ugc-videos>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Custom UGC Videos",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "default": "Seen & worn",
+      "label": "Heading"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "options": [
+        {
+          "value": "h2",
+          "label": "Small"
+        },
+        {
+          "value": "h1",
+          "label": "Medium"
+        },
+        {
+          "value": "h0",
+          "label": "Large"
+        },
+        {
+          "value": "hxl",
+          "label": "Extra large"
+        },
+        {
+          "value": "hxxl",
+          "label": "Double extra large"
+        }
+      ],
+      "default": "h1",
+      "label": "Heading size"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "Layout & cards"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 3,
+      "max": 5,
+      "step": 1,
+      "default": 4,
+      "label": "Columns on desktop"
+    },
+    {
+      "type": "select",
+      "id": "card_aspect_ratio",
+      "label": "Card aspect ratio",
+      "options": [
+        {
+          "value": "9/16",
+          "label": "9:16 (Vertical video)"
+        },
+        {
+          "value": "4/5",
+          "label": "4:5 (Portrait)"
+        }
+      ],
+      "default": "9/16"
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 14,
+      "label": "Card corner radius"
+    },
+    {
+      "type": "header",
+      "content": "Playback & controls"
+    },
+    {
+      "type": "select",
+      "id": "playback_mode",
+      "label": "Video playback mode",
+      "options": [
+        {
+          "value": "lightbox",
+          "label": "Lightbox modal"
+        },
+        {
+          "value": "inline",
+          "label": "Play inline in card"
+        }
+      ],
+      "default": "lightbox"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "default": true,
+      "label": "Show navigation arrows"
+    },
+    {
+      "type": "header",
+      "content": "Section padding"
+    },
+    {
+      "type": "range",
+      "id": "section_padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "section_padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "video_card",
+      "name": "Video card",
+      "limit": 24,
+      "settings": [
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Shopify-hosted vertical video"
+        },
+        {
+          "type": "image_picker",
+          "id": "cover_image",
+          "label": "Cover image (optional)",
+          "info": "Defaults to the video's preview image if left empty."
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "Short caption",
+          "info": "Optional short hook displayed softly at the bottom of the card."
+        },
+        {
+          "type": "text",
+          "id": "creator_name",
+          "label": "Creator name",
+          "info": "Optional small label above the caption."
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Featured fragrance",
+          "info": "Optional translucent mini product bar linking to the product page."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom UGC Videos",
+      "blocks": [
+        {
+          "type": "video_card"
+        },
+        {
+          "type": "video_card"
+        },
+        {
+          "type": "video_card"
+        },
+        {
+          "type": "video_card"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

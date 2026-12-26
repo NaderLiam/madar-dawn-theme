@@ -1,0 +1,488 @@
+{{ 'custom-whatsapp-feedback.css' | asset_url | stylesheet_tag }}
+
+<script src="{{ 'custom-whatsapp-feedback.js' | asset_url }}" defer="defer"></script>
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.section_padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.section_padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.section_padding_top }}px;
+      padding-bottom: {{ section.settings.section_padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- liquid
+  assign columns_desktop = section.settings.columns_desktop | plus: 0
+  assign image_sizes = '(min-width: 990px) calc((min(100vw, var(--page-width, 120rem)) - 10rem) / ' | append: columns_desktop | append: '), (min-width: 750px) 33vw, 76vw'
+  assign lightbox_index = 0
+-%}
+
+<div class="color-{{ section.settings.color_scheme }} isolate gradient">
+  <div
+    class="custom-whatsapp-feedback section-{{ section.id }}-padding"
+    id="CustomWhatsappFeedback-{{ section.id }}"
+    data-id="{{ section.id }}"
+  >
+    {%- if section.settings.heading != blank or section.settings.subheading != blank -%}
+      <div class="custom-whatsapp-feedback__header page-width">
+        {%- if section.settings.heading != blank -%}
+          <h2 class="title inline-richtext {{ section.settings.heading_size }} custom-whatsapp-feedback__heading{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+            {{ section.settings.heading }}
+          </h2>
+        {%- endif -%}
+        {%- if section.settings.subheading != blank -%}
+          <p class="custom-whatsapp-feedback__subheading inline-richtext{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+            {{ section.settings.subheading }}
+          </p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <custom-whatsapp-feedback
+      class="custom-whatsapp-feedback__container page-width"
+      data-enable-lightbox="{{ section.settings.enable_lightbox }}"
+      style="--cwf-columns-desktop: {{ section.settings.columns_desktop }}; --cwf-aspect-ratio: {{ section.settings.card_aspect_ratio }}; --cwf-card-radius: {{ section.settings.card_radius }}px;"
+    >
+      <div class="custom-whatsapp-feedback__viewport">
+        <ul
+          id="CustomWhatsappFeedbackTrack-{{ section.id }}"
+          class="custom-whatsapp-feedback__track"
+          role="list"
+          tabindex="0"
+          aria-label="{{ section.settings.heading | default: 'Customer feedback' | strip_html | escape }}"
+          data-slider-track
+        >
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign screenshot = block.settings.image
+              assign customer_name = block.settings.customer_name | strip
+              assign caption = block.settings.caption | strip
+              assign linked_product = block.settings.product
+              assign has_meta = false
+              if customer_name != blank or caption != blank or linked_product != blank
+                assign has_meta = true
+              endif
+
+              assign image_alt = screenshot.alt | strip
+              if image_alt == blank
+                if customer_name != blank and caption != blank
+                  assign image_alt = customer_name | append: ' — ' | append: caption
+                elsif customer_name != blank
+                  assign image_alt = customer_name
+                elsif caption != blank
+                  assign image_alt = caption
+                else
+                  assign image_alt = 'Customer WhatsApp feedback'
+                endif
+              endif
+            -%}
+
+            <li
+              class="custom-whatsapp-feedback__slide{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+              {{ block.shopify_attributes }}
+              {% if settings.animations_reveal_on_scroll %}
+                data-cascade
+                style="--animation-order: {{ forloop.index }};"
+              {% endif %}
+            >
+              <article class="custom-whatsapp-feedback__card custom-whatsapp-feedback__card--fit-{{ section.settings.image_fit }}">
+                <div class="custom-whatsapp-feedback__media">
+                  {%- if screenshot != blank -%}
+                    {%- if section.settings.enable_lightbox -%}
+                      {%- assign lightbox_src = screenshot | image_url: width: 1800 -%}
+                      {%- capture lightbox_srcset -%}{{ screenshot | image_url: width: 800 }} 800w, {{ screenshot | image_url: width: 1200 }} 1200w, {{ screenshot | image_url: width: 1800 }} 1800w{%- endcapture -%}
+                      <button
+                        type="button"
+                        class="custom-whatsapp-feedback__trigger"
+                        data-lightbox-trigger
+                        data-lightbox-index="{{ lightbox_index }}"
+                        data-lightbox-src="{{ lightbox_src }}"
+                        data-lightbox-srcset="{{ lightbox_srcset | strip }}"
+                        data-lightbox-alt="{{ image_alt | escape }}"
+                        data-lightbox-name="{{ customer_name | escape }}"
+                        data-lightbox-caption="{{ caption | escape }}"
+                        data-lightbox-product-title="{{ linked_product.title | escape }}"
+                        data-lightbox-product-url="{{ linked_product.url | escape }}"
+                        aria-label="{{ image_alt | escape }}"
+                      >
+                        {{
+                          screenshot
+                          | image_url: width: 1200
+                          | image_tag:
+                            loading: 'lazy',
+                            widths: '320, 480, 640, 800, 1000, 1200',
+                            sizes: image_sizes,
+                            class: 'custom-whatsapp-feedback__image',
+                            alt: image_alt
+                        }}
+                        <span class="custom-whatsapp-feedback__zoom-badge" aria-hidden="true">
+                          <span class="svg-wrapper">
+                            {{- 'icon-zoom.svg' | inline_asset_content -}}
+                          </span>
+                        </span>
+                      </button>
+                      {%- assign lightbox_index = lightbox_index | plus: 1 -%}
+                    {%- else -%}
+                      <div class="custom-whatsapp-feedback__frame">
+                        {{
+                          screenshot
+                          | image_url: width: 1200
+                          | image_tag:
+                            loading: 'lazy',
+                            widths: '320, 480, 640, 800, 1000, 1200',
+                            sizes: image_sizes,
+                            class: 'custom-whatsapp-feedback__image',
+                            alt: image_alt
+                        }}
+                      </div>
+                    {%- endif -%}
+                  {%- else -%}
+                    <div class="custom-whatsapp-feedback__placeholder" aria-hidden="true">
+                      <div class="custom-whatsapp-feedback__placeholder-icon svg-wrapper">
+                        {{- 'icon-chat-bubble.svg' | inline_asset_content -}}
+                      </div>
+                      <div class="custom-whatsapp-feedback__placeholder-lines">
+                        <span class="custom-whatsapp-feedback__placeholder-bubble custom-whatsapp-feedback__placeholder-bubble--in"></span>
+                        <span class="custom-whatsapp-feedback__placeholder-bubble custom-whatsapp-feedback__placeholder-bubble--out"></span>
+                        <span class="custom-whatsapp-feedback__placeholder-bubble custom-whatsapp-feedback__placeholder-bubble--in-short"></span>
+                      </div>
+                    </div>
+                  {%- endif -%}
+                </div>
+
+                {%- if has_meta -%}
+                  <div class="custom-whatsapp-feedback__meta">
+                    {%- if caption != blank -%}
+                      <p class="custom-whatsapp-feedback__caption">{{ caption | escape }}</p>
+                    {%- endif -%}
+                    {%- if customer_name != blank -%}
+                      <p class="custom-whatsapp-feedback__author">{{ customer_name | escape }}</p>
+                    {%- endif -%}
+                    {%- if linked_product != blank -%}
+                      <a
+                        href="{{ linked_product.url }}"
+                        class="custom-whatsapp-feedback__product-chip"
+                      >
+                        <span class="custom-whatsapp-feedback__product-title">{{ linked_product.title | escape }}</span>
+                        <span class="custom-whatsapp-feedback__product-arrow svg-wrapper" aria-hidden="true">
+                          {{- 'icon-arrow.svg' | inline_asset_content -}}
+                        </span>
+                      </a>
+                    {%- endif -%}
+                  </div>
+                {%- endif -%}
+              </article>
+            </li>
+          {%- endfor -%}
+        </ul>
+
+        {%- if section.settings.show_arrows -%}
+          <button
+            type="button"
+            class="custom-whatsapp-feedback__arrow custom-whatsapp-feedback__arrow--prev"
+            data-slider-prev
+            aria-label="{{ 'general.slider.previous_slide' | t }}"
+            aria-controls="CustomWhatsappFeedbackTrack-{{ section.id }}"
+            disabled
+          >
+            <span class="svg-wrapper" aria-hidden="true">
+              {{- 'icon-caret.svg' | inline_asset_content -}}
+            </span>
+          </button>
+          <button
+            type="button"
+            class="custom-whatsapp-feedback__arrow custom-whatsapp-feedback__arrow--next"
+            data-slider-next
+            aria-label="{{ 'general.slider.next_slide' | t }}"
+            aria-controls="CustomWhatsappFeedbackTrack-{{ section.id }}"
+          >
+            <span class="svg-wrapper" aria-hidden="true">
+              {{- 'icon-caret.svg' | inline_asset_content -}}
+            </span>
+          </button>
+        {%- endif -%}
+      </div>
+
+      {%- if section.settings.enable_lightbox -%}
+        <div
+          class="custom-whatsapp-feedback__lightbox"
+          data-lightbox-modal
+          role="dialog"
+          aria-modal="true"
+          aria-label="{{ section.settings.heading | default: 'Customer feedback' | strip_html | escape }}"
+          hidden
+        >
+          <div class="custom-whatsapp-feedback__lightbox-topbar">
+            <span class="custom-whatsapp-feedback__lightbox-counter" data-lightbox-counter aria-live="polite"></span>
+            <button
+              type="button"
+              class="custom-whatsapp-feedback__lightbox-btn custom-whatsapp-feedback__lightbox-close"
+              data-lightbox-close
+              aria-label="{{ 'accessibility.close' | t }}"
+            >
+              <span class="svg-wrapper" aria-hidden="true">
+                {{- 'icon-close.svg' | inline_asset_content -}}
+              </span>
+            </button>
+          </div>
+
+          <div class="custom-whatsapp-feedback__lightbox-stage" data-lightbox-stage>
+            <button
+              type="button"
+              class="custom-whatsapp-feedback__lightbox-btn custom-whatsapp-feedback__lightbox-arrow custom-whatsapp-feedback__lightbox-arrow--prev"
+              data-lightbox-prev
+              aria-label="{{ 'general.slider.previous_slide' | t }}"
+            >
+              <span class="svg-wrapper" aria-hidden="true">
+                {{- 'icon-caret.svg' | inline_asset_content -}}
+              </span>
+            </button>
+
+            <div class="custom-whatsapp-feedback__lightbox-media" data-lightbox-media></div>
+
+            <button
+              type="button"
+              class="custom-whatsapp-feedback__lightbox-btn custom-whatsapp-feedback__lightbox-arrow custom-whatsapp-feedback__lightbox-arrow--next"
+              data-lightbox-next
+              aria-label="{{ 'general.slider.next_slide' | t }}"
+            >
+              <span class="svg-wrapper" aria-hidden="true">
+                {{- 'icon-caret.svg' | inline_asset_content -}}
+              </span>
+            </button>
+          </div>
+
+          <div class="custom-whatsapp-feedback__lightbox-details" data-lightbox-details hidden>
+            <div class="custom-whatsapp-feedback__lightbox-text">
+              <p class="custom-whatsapp-feedback__lightbox-caption" data-lightbox-caption hidden></p>
+              <p class="custom-whatsapp-feedback__lightbox-author" data-lightbox-author hidden></p>
+            </div>
+            <a
+              class="custom-whatsapp-feedback__lightbox-product"
+              data-lightbox-product
+              hidden
+            >
+              <span class="custom-whatsapp-feedback__product-title" data-lightbox-product-title></span>
+              <span class="custom-whatsapp-feedback__product-arrow svg-wrapper" aria-hidden="true">
+                {{- 'icon-arrow.svg' | inline_asset_content -}}
+              </span>
+            </a>
+          </div>
+        </div>
+      {%- endif -%}
+    </custom-whatsapp-feedback>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Custom WhatsApp Feedback",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "default": "What our customers say",
+      "label": "Heading"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "options": [
+        {
+          "value": "h2",
+          "label": "Small"
+        },
+        {
+          "value": "h1",
+          "label": "Medium"
+        },
+        {
+          "value": "h0",
+          "label": "Large"
+        },
+        {
+          "value": "hxl",
+          "label": "Extra large"
+        },
+        {
+          "value": "hxxl",
+          "label": "Double extra large"
+        }
+      ],
+      "default": "h1",
+      "label": "Heading size"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "Layout & cards"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 3,
+      "max": 5,
+      "step": 1,
+      "default": 4,
+      "label": "Columns on desktop"
+    },
+    {
+      "type": "select",
+      "id": "card_aspect_ratio",
+      "label": "Card aspect ratio",
+      "options": [
+        {
+          "value": "4/5",
+          "label": "4:5 (Portrait)"
+        },
+        {
+          "value": "3/4",
+          "label": "3:4 (Tall portrait)"
+        },
+        {
+          "value": "9/16",
+          "label": "9:16 (Mobile screenshot)"
+        }
+      ],
+      "default": "4/5"
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "Image fit",
+      "options": [
+        {
+          "value": "contain",
+          "label": "Contain (full screenshot visible)"
+        },
+        {
+          "value": "cover",
+          "label": "Cover (top aligned)"
+        }
+      ],
+      "default": "contain"
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 12,
+      "label": "Card corner radius"
+    },
+    {
+      "type": "header",
+      "content": "Controls"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "default": true,
+      "label": "Show navigation arrows"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_lightbox",
+      "default": true,
+      "label": "Enable full-screen lightbox"
+    },
+    {
+      "type": "header",
+      "content": "Section padding"
+    },
+    {
+      "type": "range",
+      "id": "section_padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "section_padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "screenshot",
+      "name": "Screenshot",
+      "limit": 24,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "WhatsApp screenshot"
+        },
+        {
+          "type": "text",
+          "id": "customer_name",
+          "label": "Customer name",
+          "info": "Optional, e.g. أحمد - القاهرة"
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "Short highlight caption",
+          "info": "Optional brief quote or note"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Featured fragrance",
+          "info": "Optional subtle product link chip below the screenshot"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom WhatsApp Feedback",
+      "blocks": [
+        {
+          "type": "screenshot"
+        },
+        {
+          "type": "screenshot"
+        },
+        {
+          "type": "screenshot"
+        },
+        {
+          "type": "screenshot"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
