@@ -11,39 +11,6 @@
   "sections": {
     "custom_hero_banner_TYRUBw": {
       "type": "custom-hero-banner",
-      "blocks": {
-        "heading_HPQWgx": {
-          "type": "heading",
-          "settings": {
-            "heading": "Hero banner",
-            "heading_tag": "h2",
-            "heading_size": "h1"
-          }
-        },
-        "text_aLydeK": {
-          "type": "text",
-          "settings": {
-            "text": "Give customers details about the hero image, video, or content on the template.",
-            "text_style": "body"
-          }
-        },
-        "buttons_GYMHYy": {
-          "type": "buttons",
-          "settings": {
-            "button_label_1": "Shop now",
-            "button_link_1": "",
-            "button_style_secondary_1": false,
-            "button_label_2": "",
-            "button_link_2": "",
-            "button_style_secondary_2": false
-          }
-        }
-      },
-      "block_order": [
-        "heading_HPQWgx",
-        "text_aLydeK",
-        "buttons_GYMHYy"
-      ],
       "name": "Custom Hero (Image/Video)",
       "settings": {
         "desktop_video": "shopify://files/videos/930510354_1798297507053052.mp4",
