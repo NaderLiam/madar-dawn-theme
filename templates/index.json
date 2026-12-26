@@ -31,17 +31,17 @@
       "settings": {
         "heading": "Featured products",
         "heading_size": "h1",
-        "collection": "",
+        "collection": "automated-collection",
         "products_to_show": 8,
         "columns_desktop": 4,
         "columns_mobile": "2",
-        "image_ratio": "adapt",
+        "image_ratio": "square",
         "show_secondary_image": true,
         "show_vendor": false,
         "show_arrows": true,
-        "show_view_all": true,
+        "show_view_all": false,
         "view_all_style": "solid",
-        "color_scheme": "scheme-3",
+        "color_scheme": "scheme-1",
         "padding_top": 60,
         "padding_bottom": 60
       }
