@@ -36,7 +36,7 @@
         "columns_desktop": 4,
         "columns_mobile": "2",
         "image_ratio": "adapt",
-        "show_secondary_image": false,
+        "show_secondary_image": true,
         "show_vendor": false,
         "show_arrows": true,
         "show_view_all": true,
