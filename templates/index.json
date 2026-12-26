@@ -9,22 +9,30 @@
  */
 {
   "sections": {
-    "image_banner": {
-      "type": "image-banner",
+    "custom_hero_banner_TYRUBw": {
+      "type": "custom-hero-banner",
       "blocks": {
-        "heading": {
+        "heading_HPQWgx": {
           "type": "heading",
           "settings": {
-            "heading": "test 2",
-            "heading_size": "h0"
+            "heading": "Hero banner",
+            "heading_tag": "h2",
+            "heading_size": "h1"
           }
         },
-        "button": {
+        "text_aLydeK": {
+          "type": "text",
+          "settings": {
+            "text": "Give customers details about the hero image, video, or content on the template.",
+            "text_style": "body"
+          }
+        },
+        "buttons_GYMHYy": {
           "type": "buttons",
           "settings": {
-            "button_label_1": "Shop all",
-            "button_link_1": "shopify://collections/all",
-            "button_style_secondary_1": true,
+            "button_label_1": "Shop now",
+            "button_link_1": "",
+            "button_style_secondary_1": false,
             "button_label_2": "",
             "button_link_2": "",
             "button_style_secondary_2": false
@@ -32,21 +40,22 @@
         }
       },
       "block_order": [
-        "heading",
-        "button"
+        "heading_HPQWgx",
+        "text_aLydeK",
+        "buttons_GYMHYy"
       ],
+      "name": "Custom Hero (Image/Video)",
       "settings": {
-        "image": "shopify://shop_images/dark-silhouette-of-a-person-on-gray-background-2026-09-21-13-05-07-utc_2.jpg",
-        "image_overlay_opacity": 40,
-        "image_height": "large",
-        "image_behavior": "none",
-        "desktop_content_position": "bottom-center",
+        "desktop_video": "shopify://files/videos/930510354_1798297507053052.mp4",
+        "show_pause_button": true,
+        "overlay_opacity": 0,
+        "hero_height": "medium",
+        "desktop_content_position": "middle-center",
         "desktop_content_alignment": "center",
-        "show_text_box": false,
-        "color_scheme": "scheme-3",
-        "stack_images_on_mobile": false,
+        "show_text_box": true,
+        "color_scheme": "",
         "mobile_content_alignment": "center",
-        "show_text_below": false
+        "show_text_below": true
       }
     },
     "featured_collection": {
@@ -117,7 +126,7 @@
     }
   },
   "order": [
-    "image_banner",
+    "custom_hero_banner_TYRUBw",
     "featured_collection",
     "collage_33yYCH"
   ]
