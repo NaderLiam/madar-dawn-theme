@@ -31,7 +31,7 @@
       "settings": {
         "heading": "Featured products",
         "heading_size": "h1",
-        "collection": "automated-collection",
+        "collection": "featured",
         "products_to_show": 8,
         "columns_desktop": 4,
         "columns_mobile": "2",
