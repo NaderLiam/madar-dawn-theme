@@ -29,7 +29,7 @@
       "type": "custom-featured-slider",
       "name": "Custom Featured Slider",
       "settings": {
-        "heading": "Featured products",
+        "heading": "Best Sellers",
         "heading_size": "h1",
         "collection": "featured",
         "products_to_show": 8,
@@ -55,23 +55,23 @@
             "collection": "bundles"
           }
         },
-        "collection_7XPDTL": {
-          "type": "collection",
-          "settings": {
-            "collection": "summer"
-          }
-        },
         "collection_aw6Y6K": {
           "type": "collection",
           "settings": {
             "collection": "winter"
           }
+        },
+        "collection_7XPDTL": {
+          "type": "collection",
+          "settings": {
+            "collection": "summer"
+          }
         }
       },
       "block_order": [
         "collection_Cnx9qm",
-        "collection_7XPDTL",
-        "collection_aw6Y6K"
+        "collection_aw6Y6K",
+        "collection_7XPDTL"
       ],
       "name": "t:sections.collage.presets.name",
       "settings": {
