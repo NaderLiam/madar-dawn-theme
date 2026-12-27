@@ -1,9 +1,8 @@
 if (!customElements.get('custom-hero-banner')) {
-  const PARALLAX_SCALES = {
-    subtle: 1.12,
-    medium: 1.18,
+  const PARALLAX_CONFIG = {
+    subtle: { maxTravel: 42, bleedRatio: 0.13 },
+    medium: { maxTravel: 84, bleedRatio: 0.2 },
   };
-  const PARALLAX_BLEED_FACTOR = 0.85;
 
   customElements.define(
     'custom-hero-banner',
@@ -19,9 +18,8 @@ if (!customElements.get('custom-hero-banner')) {
 
         this.parallaxMode = 'none';
         this.disableParallaxMobile = false;
-        this.parallaxObserver = null;
+        this.parallaxResizeObserver = null;
         this.parallaxListenersActive = false;
-        this.isIntersecting = false;
         this.parallaxRaf = null;
 
         this.boundOnViewportChange = this.onViewportChange.bind(this);
@@ -75,7 +73,7 @@ if (!customElements.get('custom-hero-banner')) {
         }
 
         this.syncParallax();
-        if (this.isParallaxAllowed() && this.isIntersecting) {
+        if (this.isParallaxAllowed()) {
           this.updateParallax();
         }
       }
@@ -133,7 +131,7 @@ if (!customElements.get('custom-hero-banner')) {
 
       isParallaxAllowed() {
         if (!this.parallaxLayer || !this.mediaFrame) return false;
-        if (!(this.parallaxMode in PARALLAX_SCALES)) return false;
+        if (!(this.parallaxMode in PARALLAX_CONFIG)) return false;
         if (this.reducedMotionMql.matches) return false;
         if (this.disableParallaxMobile && !this.desktopMql.matches) return false;
         return true;
@@ -145,36 +143,18 @@ if (!customElements.get('custom-hero-banner')) {
           return;
         }
 
-        if (typeof IntersectionObserver === 'function') {
-          if (!this.parallaxObserver) {
-            this.parallaxObserver = new IntersectionObserver((entries) => {
-              entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                  this.isIntersecting = true;
-                  this.classList.add('is-parallax-active');
-                  this.attachParallaxListeners();
-                  this.scheduleParallaxUpdate();
-                } else {
-                  this.isIntersecting = false;
-                  this.classList.remove('is-parallax-active');
-                  this.detachParallaxListeners();
-                  if (this.parallaxRaf !== null) {
-                    window.cancelAnimationFrame(this.parallaxRaf);
-                    this.parallaxRaf = null;
-                  }
-                }
-              });
-            });
-            this.parallaxObserver.observe(this.mediaFrame);
-          } else if (this.isIntersecting) {
+        this.classList.add('is-parallax-active');
+        this.attachParallaxListeners();
+
+        if (typeof ResizeObserver === 'function' && !this.parallaxResizeObserver) {
+          this.parallaxResizeObserver = new ResizeObserver(() => {
             this.scheduleParallaxUpdate();
-          }
-        } else {
-          this.isIntersecting = true;
-          this.classList.add('is-parallax-active');
-          this.attachParallaxListeners();
-          this.scheduleParallaxUpdate();
+          });
+          this.parallaxResizeObserver.observe(this.mediaFrame);
         }
+
+        this.updateParallax();
+        this.scheduleParallaxUpdate();
       }
 
       attachParallaxListeners() {
@@ -207,26 +187,35 @@ if (!customElements.get('custom-hero-banner')) {
 
         const rect = this.mediaFrame.getBoundingClientRect();
         const vh = window.innerHeight || document.documentElement.clientHeight;
-        const scale = PARALLAX_SCALES[this.parallaxMode];
-        const maxOffset = rect.height * ((scale - 1) / 2) * PARALLAX_BLEED_FACTOR;
-        const totalTravel = vh + rect.height;
-        const progress = totalTravel > 0 ? Math.min(1, Math.max(0, (vh - rect.top) / totalTravel)) : 0.5;
-        const offset = (progress - 0.5) * 2 * maxOffset;
+        if (rect.height <= 0) return;
+        if (rect.bottom < -150 || rect.top > vh + 150) return;
 
-        this.parallaxLayer.style.transform = `translate3d(0, ${offset.toFixed(2)}px, 0) scale(${scale})`;
+        const config = PARALLAX_CONFIG[this.parallaxMode];
+        const layerHeight = this.parallaxLayer.offsetHeight;
+        const measuredBleed =
+          layerHeight > rect.height ? (layerHeight - rect.height) / 2 : rect.height * config.bleedRatio;
+        const safeBleed = Math.max(0, measuredBleed - 2);
+        const maxOffset = Math.min(config.maxTravel, safeBleed);
+
+        const progress =
+          rect.top > 0
+            ? Math.max(-1, -rect.top / Math.max(vh, 1))
+            : Math.min(1, -rect.top / Math.max(rect.height, 1));
+        const offset = Math.max(-maxOffset, Math.min(maxOffset, progress * maxOffset));
+
+        this.parallaxLayer.style.transform = `translate3d(0, ${offset.toFixed(2)}px, 0)`;
       }
 
       teardownParallax() {
-        if (this.parallaxObserver) {
-          this.parallaxObserver.disconnect();
-          this.parallaxObserver = null;
+        if (this.parallaxResizeObserver) {
+          this.parallaxResizeObserver.disconnect();
+          this.parallaxResizeObserver = null;
         }
         this.detachParallaxListeners();
         if (this.parallaxRaf !== null) {
           window.cancelAnimationFrame(this.parallaxRaf);
           this.parallaxRaf = null;
         }
-        this.isIntersecting = false;
         this.classList.remove('is-parallax-active');
         if (this.parallaxLayer) {
           this.parallaxLayer.style.transform = '';
@@ -309,6 +298,7 @@ if (!customElements.get('custom-hero-banner')) {
           video.classList.add('is-ready');
         };
 
+        video.addEventListener('loadedmetadata', () => this.scheduleParallaxUpdate(), { once: true });
         video.addEventListener('loadeddata', markReady, { once: true });
         video.addEventListener('playing', () => {
           markReady();
@@ -381,6 +371,20 @@ if (!window.__customHeroBannerSectionEventsBound) {
     event.target.querySelectorAll('custom-hero-banner').forEach((banner) => {
       if (typeof banner.refresh === 'function') {
         banner.refresh();
+      }
+    });
+  });
+  document.addEventListener('shopify:section:reorder', () => {
+    document.querySelectorAll('custom-hero-banner').forEach((banner) => {
+      if (typeof banner.refresh === 'function') {
+        banner.refresh();
+      }
+    });
+  });
+  window.addEventListener('load', () => {
+    document.querySelectorAll('custom-hero-banner').forEach((banner) => {
+      if (typeof banner.scheduleParallaxUpdate === 'function') {
+        banner.scheduleParallaxUpdate();
       }
     });
   });
