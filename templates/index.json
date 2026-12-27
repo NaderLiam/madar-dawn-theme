@@ -14,9 +14,13 @@
       "name": "Custom Hero (Image/Video)",
       "settings": {
         "desktop_video": "shopify://files/videos/930510354_1798297507053052.mp4",
-        "show_pause_button": true,
+        "desktop_image": "shopify://shop_images/192134558_1798379192267672.jpg",
+        "mobile_image": "shopify://shop_images/192134558_1798379192267672.jpg",
+        "show_pause_button": false,
         "overlay_opacity": 0,
         "hero_height": "medium",
+        "parallax_effect": "medium",
+        "disable_parallax_mobile": true,
         "desktop_content_position": "middle-center",
         "desktop_content_alignment": "center",
         "show_text_box": true,
@@ -41,6 +45,8 @@
         "show_arrows": true,
         "show_view_all": true,
         "view_all_style": "solid",
+        "view_all_label": "View all",
+        "view_all_url": "",
         "color_scheme": "",
         "padding_top": 36,
         "padding_bottom": 36
@@ -62,6 +68,8 @@
         "show_arrows": true,
         "show_view_all": true,
         "view_all_style": "solid",
+        "view_all_label": "View all",
+        "view_all_url": "",
         "color_scheme": "scheme-1",
         "padding_top": 60,
         "padding_bottom": 60
