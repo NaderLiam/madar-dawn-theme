@@ -33,7 +33,7 @@
       "type": "custom-featured-slider",
       "name": "Custom Featured Slider",
       "settings": {
-        "heading": "Featured products",
+        "heading": "Our Products",
         "heading_size": "h1",
         "collection": "all-products",
         "products_to_show": 8,
