@@ -75,8 +75,32 @@
   pointer-events: none;
 }
 
+.custom-hero-banner__parallax-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+}
+
+.custom-hero-banner[data-parallax='subtle'] .custom-hero-banner__parallax-layer {
+  --hero-parallax-scale: 1.12;
+  transform: translate3d(0, 0, 0) scale(var(--hero-parallax-scale));
+}
+
+.custom-hero-banner[data-parallax='medium'] .custom-hero-banner__parallax-layer {
+  --hero-parallax-scale: 1.18;
+  transform: translate3d(0, 0, 0) scale(var(--hero-parallax-scale));
+}
+
+.custom-hero-banner.is-parallax-active .custom-hero-banner__parallax-layer {
+  will-change: transform;
+}
+
 .custom-hero-banner__picture {
   display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
 }
@@ -84,10 +108,19 @@
 .custom-hero-banner__poster-image,
 .custom-hero-banner__picture > img {
   display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center center;
+}
+
+.custom-hero-banner__parallax-layer > .placeholder-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .custom-hero-banner__video-host {
@@ -116,6 +149,18 @@
 @media (prefers-reduced-motion: reduce) {
   .custom-hero-banner__video {
     transition: none;
+  }
+
+  .custom-hero-banner__parallax-layer {
+    transform: none !important;
+    will-change: auto;
+  }
+}
+
+@media screen and (max-width: 749px) {
+  .custom-hero-banner[data-parallax-disable-mobile='true'] .custom-hero-banner__parallax-layer {
+    transform: none !important;
+    will-change: auto;
   }
 }
 

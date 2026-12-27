@@ -1,0 +1,58 @@
+.custom-product-gender-badge {
+  position: absolute;
+  top: 10px;
+  inset-inline-start: 10px;
+  z-index: 2;
+  pointer-events: none;
+  display: inline-block;
+  max-width: calc(100% - 20px);
+  padding: 4px 10px;
+  border-radius: 2px;
+  background-color: #121212;
+  color: #ffffff;
+  font-family: var(--font-body-family);
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+.custom-product-gender-badge--top-end {
+  inset-inline-start: auto;
+  inset-inline-end: 10px;
+}
+
+[dir='rtl'] .custom-product-gender-badge,
+:lang(ar) .custom-product-gender-badge {
+  letter-spacing: 0;
+}
+
+.card--horizontal .custom-product-gender-badge {
+  display: none;
+}
+
+@media screen and (max-width: 749px) {
+  .custom-product-gender-badge {
+    top: 8px;
+    inset-inline-start: 8px;
+    max-width: calc(100% - 16px);
+    padding: 3px 8px;
+    font-size: 1rem;
+    letter-spacing: 0.06em;
+  }
+
+  .custom-product-gender-badge--top-end {
+    inset-inline-start: auto;
+    inset-inline-end: 8px;
+  }
+
+  [dir='rtl'] .custom-product-gender-badge,
+  :lang(ar) .custom-product-gender-badge {
+    letter-spacing: 0;
+  }
+}

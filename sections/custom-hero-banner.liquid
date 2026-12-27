@@ -39,9 +39,19 @@
   endif
 
   assign desktop_widths = '375, 550, 750, 1100, 1500, 1780, 2000, 3000, 3840'
+
+  assign parallax_effect = section.settings.parallax_effect | default: 'subtle'
+  if has_media == false
+    assign parallax_effect = 'none'
+  endif
+
+  assign parallax_enabled = false
+  if parallax_effect != 'none'
+    assign parallax_enabled = true
+  endif
 -%}
 
-{%- if has_video -%}
+{%- if has_video or parallax_enabled or request.design_mode -%}
   <script src="{{ 'custom-hero-banner.js' | asset_url }}" defer="defer"></script>
 {%- endif -%}
 
@@ -83,10 +93,13 @@
 <custom-hero-banner
   id="CustomHeroBanner-{{ section.id }}"
   class="custom-hero-banner custom-hero-banner--content-align-{{ section.settings.desktop_content_alignment }} custom-hero-banner--content-align-mobile-{{ section.settings.mobile_content_alignment }} custom-hero-banner--{{ section.settings.hero_height }}{% if adapt_height %} custom-hero-banner--adapt{% endif %}{% unless has_media %} custom-hero-banner--placeholder{% endunless %}{% if section.settings.show_text_below %} custom-hero-banner--mobile-bottom{% endif %}{% if section.settings.show_text_box == false %} custom-hero-banner--desktop-transparent{% endif %}{% if show_playback_button %} custom-hero-banner--has-playback-button{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
+  data-parallax="{{ parallax_effect }}"
+  data-parallax-disable-mobile="{{ section.settings.disable_parallax_mobile }}"
 >
   <div class="custom-hero-banner__media-container">
     <div class="custom-hero-banner__media media{% unless has_media %} placeholder{% endunless %}">
-      {%- if desktop_poster != blank and mobile_poster != blank and mobile_poster.id != desktop_poster.id -%}
+      <div class="custom-hero-banner__parallax-layer" data-hero-parallax-layer>
+        {%- if desktop_poster != blank and mobile_poster != blank and mobile_poster.id != desktop_poster.id -%}
         {%- liquid
           assign desktop_poster_height = desktop_poster.width | divided_by: desktop_poster.aspect_ratio | round
         -%}
@@ -149,9 +162,10 @@
         {{ 'hero-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
       {%- endif -%}
 
-      {%- if has_video -%}
-        <div class="custom-hero-banner__video-host" data-hero-video-host></div>
-      {%- endif -%}
+        {%- if has_video -%}
+          <div class="custom-hero-banner__video-host" data-hero-video-host></div>
+        {%- endif -%}
+      </div>
     </div>
 
     {%- if show_playback_button -%}
@@ -349,6 +363,34 @@
       ],
       "default": "medium",
       "label": "Banner height"
+    },
+    {
+      "type": "select",
+      "id": "parallax_effect",
+      "options": [
+        {
+          "value": "none",
+          "label": "Off"
+        },
+        {
+          "value": "subtle",
+          "label": "Subtle"
+        },
+        {
+          "value": "medium",
+          "label": "Medium"
+        }
+      ],
+      "default": "subtle",
+      "label": "Parallax scroll effect",
+      "info": "Adds smooth depth movement to background media while scrolling. Automatically disabled when reduced motion is preferred."
+    },
+    {
+      "type": "checkbox",
+      "id": "disable_parallax_mobile",
+      "default": false,
+      "label": "Disable parallax on mobile",
+      "info": "Disables the parallax scroll effect on screens under 750px."
     },
     {
       "type": "header",

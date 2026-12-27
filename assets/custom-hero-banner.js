@@ -1,4 +1,10 @@
 if (!customElements.get('custom-hero-banner')) {
+  const PARALLAX_SCALES = {
+    subtle: 1.12,
+    medium: 1.18,
+  };
+  const PARALLAX_BLEED_FACTOR = 0.85;
+
   customElements.define(
     'custom-hero-banner',
     class CustomHeroBanner extends HTMLElement {
@@ -9,29 +15,43 @@ if (!customElements.get('custom-hero-banner')) {
         this.activeSlot = null;
         this.activeVideo = null;
         this.userPaused = false;
+        this.hasVideo = false;
+
+        this.parallaxMode = 'none';
+        this.disableParallaxMobile = false;
+        this.parallaxObserver = null;
+        this.parallaxListenersActive = false;
+        this.isIntersecting = false;
+        this.parallaxRaf = null;
+
         this.boundOnViewportChange = this.onViewportChange.bind(this);
         this.boundOnReducedMotionChange = this.onReducedMotionChange.bind(this);
         this.boundOnToggleClick = this.onToggleClick.bind(this);
+        this.boundOnParallaxScroll = this.scheduleParallaxUpdate.bind(this);
       }
 
       connectedCallback() {
+        this.mediaFrame = this.querySelector('.custom-hero-banner__media');
+        this.parallaxLayer = this.querySelector('[data-hero-parallax-layer]');
         this.videoHost = this.querySelector('[data-hero-video-host]');
         this.toggleButton = this.querySelector('[data-hero-playback-toggle]');
         this.templates = {
           desktop: this.querySelector('template[data-hero-video-template="desktop"]'),
           mobile: this.querySelector('template[data-hero-video-template="mobile"]'),
         };
-
-        if (!this.videoHost || (!this.templates.desktop && !this.templates.mobile)) return;
-
-        if (this.toggleButton) {
-          this.toggleButton.addEventListener('click', this.boundOnToggleClick);
-        }
+        this.hasVideo = Boolean(this.videoHost && (this.templates.desktop || this.templates.mobile));
 
         this.addMediaQueryListener(this.desktopMql, this.boundOnViewportChange);
         this.addMediaQueryListener(this.reducedMotionMql, this.boundOnReducedMotionChange);
 
-        this.syncVideo();
+        if (this.hasVideo) {
+          if (this.toggleButton) {
+            this.toggleButton.addEventListener('click', this.boundOnToggleClick);
+          }
+          this.syncVideo();
+        }
+
+        this.setupParallax();
       }
 
       disconnectedCallback() {
@@ -43,6 +63,21 @@ if (!customElements.get('custom-hero-banner')) {
         this.removeMediaQueryListener(this.reducedMotionMql, this.boundOnReducedMotionChange);
 
         this.teardownVideo();
+        this.teardownParallax();
+      }
+
+      refresh() {
+        this.parallaxMode = this.dataset.parallax || 'none';
+        this.disableParallaxMobile = this.dataset.parallaxDisableMobile === 'true';
+
+        if (this.hasVideo) {
+          this.syncVideo();
+        }
+
+        this.syncParallax();
+        if (this.isParallaxAllowed() && this.isIntersecting) {
+          this.updateParallax();
+        }
       }
 
       addMediaQueryListener(mql, listener) {
@@ -70,17 +105,131 @@ if (!customElements.get('custom-hero-banner')) {
       }
 
       onViewportChange() {
-        this.syncVideo();
+        if (this.hasVideo) {
+          this.syncVideo();
+        }
+        this.syncParallax();
       }
 
       onReducedMotionChange() {
-        if (this.reducedMotionMql.matches) {
-          if (this.activeVideo && !this.activeVideo.paused) {
-            this.activeVideo.pause();
+        if (this.hasVideo) {
+          if (this.reducedMotionMql.matches) {
+            if (this.activeVideo && !this.activeVideo.paused) {
+              this.activeVideo.pause();
+            }
+            this.updateToggleUI(true);
+          } else if (!this.userPaused) {
+            this.syncVideo();
           }
-          this.updateToggleUI(true);
-        } else if (!this.userPaused) {
-          this.syncVideo();
+        }
+        this.syncParallax();
+      }
+
+      setupParallax() {
+        this.parallaxMode = this.dataset.parallax || 'none';
+        this.disableParallaxMobile = this.dataset.parallaxDisableMobile === 'true';
+        this.syncParallax();
+      }
+
+      isParallaxAllowed() {
+        if (!this.parallaxLayer || !this.mediaFrame) return false;
+        if (!(this.parallaxMode in PARALLAX_SCALES)) return false;
+        if (this.reducedMotionMql.matches) return false;
+        if (this.disableParallaxMobile && !this.desktopMql.matches) return false;
+        return true;
+      }
+
+      syncParallax() {
+        if (!this.isParallaxAllowed()) {
+          this.teardownParallax();
+          return;
+        }
+
+        if (typeof IntersectionObserver === 'function') {
+          if (!this.parallaxObserver) {
+            this.parallaxObserver = new IntersectionObserver((entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  this.isIntersecting = true;
+                  this.classList.add('is-parallax-active');
+                  this.attachParallaxListeners();
+                  this.scheduleParallaxUpdate();
+                } else {
+                  this.isIntersecting = false;
+                  this.classList.remove('is-parallax-active');
+                  this.detachParallaxListeners();
+                  if (this.parallaxRaf !== null) {
+                    window.cancelAnimationFrame(this.parallaxRaf);
+                    this.parallaxRaf = null;
+                  }
+                }
+              });
+            });
+            this.parallaxObserver.observe(this.mediaFrame);
+          } else if (this.isIntersecting) {
+            this.scheduleParallaxUpdate();
+          }
+        } else {
+          this.isIntersecting = true;
+          this.classList.add('is-parallax-active');
+          this.attachParallaxListeners();
+          this.scheduleParallaxUpdate();
+        }
+      }
+
+      attachParallaxListeners() {
+        if (this.parallaxListenersActive) return;
+        this.parallaxListenersActive = true;
+        window.addEventListener('scroll', this.boundOnParallaxScroll, { passive: true });
+        window.addEventListener('resize', this.boundOnParallaxScroll, { passive: true });
+      }
+
+      detachParallaxListeners() {
+        if (!this.parallaxListenersActive) return;
+        this.parallaxListenersActive = false;
+        window.removeEventListener('scroll', this.boundOnParallaxScroll);
+        window.removeEventListener('resize', this.boundOnParallaxScroll);
+      }
+
+      scheduleParallaxUpdate() {
+        if (this.parallaxRaf !== null) return;
+        this.parallaxRaf = window.requestAnimationFrame(() => {
+          this.parallaxRaf = null;
+          this.updateParallax();
+        });
+      }
+
+      updateParallax() {
+        if (!this.isParallaxAllowed()) {
+          this.teardownParallax();
+          return;
+        }
+
+        const rect = this.mediaFrame.getBoundingClientRect();
+        const vh = window.innerHeight || document.documentElement.clientHeight;
+        const scale = PARALLAX_SCALES[this.parallaxMode];
+        const maxOffset = rect.height * ((scale - 1) / 2) * PARALLAX_BLEED_FACTOR;
+        const totalTravel = vh + rect.height;
+        const progress = totalTravel > 0 ? Math.min(1, Math.max(0, (vh - rect.top) / totalTravel)) : 0.5;
+        const offset = (progress - 0.5) * 2 * maxOffset;
+
+        this.parallaxLayer.style.transform = `translate3d(0, ${offset.toFixed(2)}px, 0) scale(${scale})`;
+      }
+
+      teardownParallax() {
+        if (this.parallaxObserver) {
+          this.parallaxObserver.disconnect();
+          this.parallaxObserver = null;
+        }
+        this.detachParallaxListeners();
+        if (this.parallaxRaf !== null) {
+          window.cancelAnimationFrame(this.parallaxRaf);
+          this.parallaxRaf = null;
+        }
+        this.isIntersecting = false;
+        this.classList.remove('is-parallax-active');
+        if (this.parallaxLayer) {
+          this.parallaxLayer.style.transform = '';
         }
       }
 
@@ -223,4 +372,16 @@ if (!customElements.get('custom-hero-banner')) {
       }
     }
   );
+}
+
+if (!window.__customHeroBannerSectionEventsBound) {
+  window.__customHeroBannerSectionEventsBound = true;
+  document.addEventListener('shopify:section:load', (event) => {
+    if (!event.target) return;
+    event.target.querySelectorAll('custom-hero-banner').forEach((banner) => {
+      if (typeof banner.refresh === 'function') {
+        banner.refresh();
+      }
+    });
+  });
 }

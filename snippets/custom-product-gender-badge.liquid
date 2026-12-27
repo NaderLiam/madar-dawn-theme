@@ -1,0 +1,20 @@
+{% doc %}
+  Renders a minimal gender badge on product cards using the `custom.gender` metafield.
+
+  @param {product} [product] - The product object whose `metafields.custom.gender.value` will be displayed.
+
+  @example
+  {% render 'custom-product-gender-badge', product: card_product %}
+{% enddoc %}
+{%- liquid
+  assign gender_label = product.metafields.custom.gender.value | strip
+  assign badge_position_class = ''
+  if settings.badge_position == 'top left'
+    assign badge_position_class = ' custom-product-gender-badge--top-end'
+  endif
+-%}
+{%- if gender_label != blank -%}
+  <span class="custom-product-gender-badge{{ badge_position_class }}">
+    {{- gender_label | escape -}}
+  </span>
+{%- endif -%}

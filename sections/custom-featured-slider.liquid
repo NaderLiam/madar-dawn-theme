@@ -25,6 +25,41 @@
   if columns_desktop_int > columns_mobile_int
     assign max_columns_to_show = columns_desktop_int
   endif
+
+  assign active_collection = section.settings.collection
+  if active_collection == blank
+    assign active_collection = collections['all']
+  endif
+
+  assign has_products = false
+  if active_collection != blank and active_collection.products.size > 0
+    assign has_products = true
+  endif
+
+  assign view_all_href = routes.all_products_collection_url
+  if section.settings.view_all_url != blank
+    assign view_all_href = section.settings.view_all_url
+  elsif section.settings.collection != blank
+    assign view_all_href = section.settings.collection.url
+  endif
+
+  assign default_view_all_text = 'sections.featured_collection.view_all' | t
+  assign view_all_text = section.settings.view_all_label | strip
+  if view_all_text == blank
+    assign view_all_text = default_view_all_text
+  endif
+
+  assign view_all_aria_label = ''
+  if section.settings.view_all_url == blank and active_collection != blank and active_collection.title != blank and view_all_text == default_view_all_text
+    assign view_all_aria_label = 'sections.featured_collection.view_all_label' | t: collection_name: active_collection.title
+  endif
+
+  assign show_view_all_button = false
+  if section.settings.show_view_all and view_all_href != blank
+    if has_products or section.settings.collection != blank or section.settings.view_all_url != blank
+      assign show_view_all_button = true
+    endif
+  endif
 -%}
 
 <div class="color-{{ section.settings.color_scheme }} isolate gradient">
@@ -56,10 +91,10 @@
         >
           {%- assign skip_card_product_styles = false -%}
 
-          {%- if section.settings.collection != blank and section.settings.collection.products.size > 0 -%}
+          {%- if has_products -%}
             {%- assign lazy_load = false -%}
-            {% paginate section.settings.collection.products by section.settings.products_to_show %}
-              {%- for product in section.settings.collection.products limit: section.settings.products_to_show -%}
+            {% paginate active_collection.products by section.settings.products_to_show %}
+              {%- for product in active_collection.products limit: section.settings.products_to_show -%}
                 {%- if lazy_load == false and forloop.index > max_columns_to_show -%}
                   {%- assign lazy_load = true -%}
                 {%- endif -%}
@@ -136,14 +171,16 @@
       </div>
     </custom-featured-slider>
 
-    {%- if section.settings.show_view_all and section.settings.collection != blank -%}
+    {%- if show_view_all_button -%}
       <div class="page-width custom-featured-slider__view-all{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
         <a
-          href="{{ section.settings.collection.url }}"
+          href="{{ view_all_href }}"
           class="{% if section.settings.view_all_style == 'link' %}link underlined-link{% elsif section.settings.view_all_style == 'solid' %}button{% else %}button button--secondary{% endif %}"
-          aria-label="{{ 'sections.featured_collection.view_all_label' | t: collection_name: section.settings.collection.title | escape }}"
+          {% if view_all_aria_label != blank %}
+            aria-label="{{ view_all_aria_label | escape }}"
+          {% endif %}
         >
-          {{ 'sections.featured_collection.view_all' | t }}
+          {{- view_all_text | escape -}}
         </a>
       </div>
     {%- endif -%}
@@ -196,7 +233,8 @@
     {
       "type": "collection",
       "id": "collection",
-      "label": "Collection"
+      "label": "Collection",
+      "info": "Leave blank to display all store products."
     },
     {
       "type": "range",
@@ -303,6 +341,18 @@
         }
       ],
       "default": "solid"
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "default": "View all",
+      "label": "\"View all\" button label"
+    },
+    {
+      "type": "url",
+      "id": "view_all_url",
+      "label": "\"View all\" button link",
+      "info": "Optional. Defaults to the selected collection or all products (/collections/all)."
     },
     {
       "type": "color_scheme",
