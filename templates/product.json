@@ -94,6 +94,13 @@
             "disclaimer_text": "Independent interpretation inspired by the fragrance profile above. Not affiliated with or endorsed by the original brand."
           }
         },
+        "description_NzcqgJ": {
+          "type": "description",
+          "settings": {
+            "heading": "Description",
+            "open_by_default": false
+          }
+        },
         "notes_McbnVG": {
           "type": "notes",
           "settings": {
@@ -136,6 +143,7 @@
       },
       "block_order": [
         "inspired_by_YyQRUg",
+        "description_NzcqgJ",
         "notes_McbnVG",
         "performance_pwbcF3",
         "when_where_HTjHrN"
@@ -147,7 +155,7 @@
         "color_scheme": "",
         "content_width": "narrow",
         "meter_style": "bar",
-        "single_open_mode": false,
+        "single_open_mode": true,
         "hide_empty_section": true,
         "section_padding_top": 36,
         "section_padding_bottom": 36
