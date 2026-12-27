@@ -111,11 +111,82 @@
         "padding_top": 36,
         "padding_bottom": 28
       }
+    },
+    "custom_fragrance_profile_Hhr4bf": {
+      "type": "custom-fragrance-profile",
+      "blocks": {
+        "inspired_by_YyQRUg": {
+          "type": "inspired_by",
+          "settings": {
+            "heading": "Inspired by",
+            "open_by_default": true,
+            "disclaimer_text": "Independent interpretation inspired by the fragrance profile above. Not affiliated with or endorsed by the original brand."
+          }
+        },
+        "notes_McbnVG": {
+          "type": "notes",
+          "settings": {
+            "heading": "Fragrance Notes",
+            "open_by_default": true,
+            "top_label": "Top",
+            "heart_label": "Heart",
+            "base_label": "Base"
+          }
+        },
+        "performance_pwbcF3": {
+          "type": "performance",
+          "settings": {
+            "heading": "Performance",
+            "open_by_default": false,
+            "longevity_label": "Longevity",
+            "sillage_label": "Sillage",
+            "longevity_label_1": "Light (2–3 hrs)",
+            "longevity_label_2": "Fair (4–5 hrs)",
+            "longevity_label_3": "Moderate (6–7 hrs)",
+            "longevity_label_4": "Long-lasting (8–10 hrs)",
+            "longevity_label_5": "Very strong (10+ hrs)",
+            "sillage_label_1": "Intimate",
+            "sillage_label_2": "Soft",
+            "sillage_label_3": "Moderate",
+            "sillage_label_4": "Strong",
+            "sillage_label_5": "Enormous"
+          }
+        },
+        "when_where_HTjHrN": {
+          "type": "when_where",
+          "settings": {
+            "heading": "When & Where to Wear",
+            "open_by_default": false,
+            "season_label": "Season",
+            "gender_label": "Gender",
+            "best_for_label": "Best for"
+          }
+        }
+      },
+      "block_order": [
+        "inspired_by_YyQRUg",
+        "notes_McbnVG",
+        "performance_pwbcF3",
+        "when_where_HTjHrN"
+      ],
+      "name": "Custom Fragrance Profile",
+      "settings": {
+        "heading": "",
+        "heading_size": "h2",
+        "color_scheme": "",
+        "content_width": "narrow",
+        "meter_style": "bar",
+        "single_open_mode": false,
+        "hide_empty_section": true,
+        "section_padding_top": 36,
+        "section_padding_bottom": 36
+      }
     }
   },
   "order": [
     "main",
     "disclosures",
-    "related-products"
+    "related-products",
+    "custom_fragrance_profile_Hhr4bf"
   ]
 }
