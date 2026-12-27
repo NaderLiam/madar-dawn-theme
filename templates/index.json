@@ -49,27 +49,28 @@
     "collage_33yYCH": {
       "type": "collage",
       "blocks": {
-        "image_t3ze4M": {
-          "type": "image",
-          "settings": {}
-        },
-        "product_JF9peC": {
-          "type": "product",
+        "collection_Cnx9qm": {
+          "type": "collection",
           "settings": {
-            "product": "",
-            "second_image": false
+            "collection": "bundles"
+          }
+        },
+        "collection_7XPDTL": {
+          "type": "collection",
+          "settings": {
+            "collection": "summer"
           }
         },
         "collection_aw6Y6K": {
           "type": "collection",
           "settings": {
-            "collection": ""
+            "collection": "winter"
           }
         }
       },
       "block_order": [
-        "image_t3ze4M",
-        "product_JF9peC",
+        "collection_Cnx9qm",
+        "collection_7XPDTL",
         "collection_aw6Y6K"
       ],
       "name": "t:sections.collage.presets.name",
