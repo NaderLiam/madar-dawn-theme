@@ -5,6 +5,7 @@
   z-index: auto;
   isolation: isolate;
   overflow: hidden;
+  clip-path: inset(0);
 }
 
 .custom-hero-banner__box {
@@ -65,6 +66,7 @@
   position: relative;
   overflow: hidden;
   clip-path: inset(0);
+  isolation: isolate;
 }
 
 .custom-hero-banner__media::after {
@@ -87,15 +89,14 @@
   transform-origin: center center;
 }
 
-.custom-hero-banner[data-parallax='subtle'] .custom-hero-banner__media > .custom-hero-banner__parallax-layer {
-  top: -13%;
-  height: 126%;
-  will-change: transform;
+.custom-hero-banner[data-parallax]:not([data-parallax='none'])
+  .custom-hero-banner__media
+  > .custom-hero-banner__parallax-layer {
+  top: -6%;
+  height: 112%;
 }
 
-.custom-hero-banner[data-parallax='medium'] .custom-hero-banner__media > .custom-hero-banner__parallax-layer {
-  top: -20%;
-  height: 140%;
+.custom-hero-banner.is-parallax-active .custom-hero-banner__media > .custom-hero-banner__parallax-layer {
   will-change: transform;
 }
 
@@ -153,7 +154,9 @@
     transition: none;
   }
 
-  .custom-hero-banner[data-parallax] .custom-hero-banner__media > .custom-hero-banner__parallax-layer {
+  .custom-hero-banner[data-parallax]:not([data-parallax='none'])
+    .custom-hero-banner__media
+    > .custom-hero-banner__parallax-layer {
     top: 0;
     height: 100%;
     transform: none !important;
@@ -162,7 +165,7 @@
 }
 
 @media screen and (max-width: 749px) {
-  .custom-hero-banner[data-parallax][data-parallax-disable-mobile='true']
+  .custom-hero-banner[data-parallax]:not([data-parallax='none'])[data-parallax-disable-mobile='true']
     .custom-hero-banner__media
     > .custom-hero-banner__parallax-layer {
     top: 0;

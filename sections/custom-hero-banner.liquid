@@ -40,7 +40,7 @@
 
   assign desktop_widths = '375, 550, 750, 1100, 1500, 1780, 2000, 3000, 3840'
 
-  assign parallax_effect = section.settings.parallax_effect | default: 'subtle'
+  assign parallax_effect = section.settings.parallax_effect | default: 'curtain'
   if has_media == false
     assign parallax_effect = 'none'
   endif
@@ -374,16 +374,20 @@
         },
         {
           "value": "subtle",
-          "label": "Subtle"
+          "label": "Subtle — 25% scroll speed"
         },
         {
           "value": "medium",
-          "label": "Medium"
+          "label": "Medium — 50% scroll speed"
+        },
+        {
+          "value": "curtain",
+          "label": "Fixed / Curtain — 85% scroll speed"
         }
       ],
-      "default": "subtle",
+      "default": "curtain",
       "label": "Parallax scroll effect",
-      "info": "Adds smooth depth movement to background media while scrolling. Automatically disabled when reduced motion is preferred."
+      "info": "Makes the background media glide down with scroll while the next section slides over it. Automatically disabled when reduced motion is preferred."
     },
     {
       "type": "checkbox",

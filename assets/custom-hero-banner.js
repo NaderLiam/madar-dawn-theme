@@ -1,8 +1,10 @@
 if (!customElements.get('custom-hero-banner')) {
-  const PARALLAX_CONFIG = {
-    subtle: { maxTravel: 42, bleedRatio: 0.13 },
-    medium: { maxTravel: 84, bleedRatio: 0.2 },
+  const PARALLAX_FACTORS = {
+    subtle: 0.25,
+    medium: 0.5,
+    curtain: 0.85,
   };
+  const PARALLAX_LEAD_BUFFER_RATIO = 0.06;
 
   customElements.define(
     'custom-hero-banner',
@@ -131,7 +133,7 @@ if (!customElements.get('custom-hero-banner')) {
 
       isParallaxAllowed() {
         if (!this.parallaxLayer || !this.mediaFrame) return false;
-        if (!(this.parallaxMode in PARALLAX_CONFIG)) return false;
+        if (!(this.parallaxMode in PARALLAX_FACTORS)) return false;
         if (this.reducedMotionMql.matches) return false;
         if (this.disableParallaxMobile && !this.desktopMql.matches) return false;
         return true;
@@ -161,6 +163,10 @@ if (!customElements.get('custom-hero-banner')) {
         if (this.parallaxListenersActive) return;
         this.parallaxListenersActive = true;
         window.addEventListener('scroll', this.boundOnParallaxScroll, { passive: true });
+        document.addEventListener('scroll', this.boundOnParallaxScroll, { passive: true });
+        if (document.body) {
+          document.body.addEventListener('scroll', this.boundOnParallaxScroll, { passive: true });
+        }
         window.addEventListener('resize', this.boundOnParallaxScroll, { passive: true });
       }
 
@@ -168,6 +174,10 @@ if (!customElements.get('custom-hero-banner')) {
         if (!this.parallaxListenersActive) return;
         this.parallaxListenersActive = false;
         window.removeEventListener('scroll', this.boundOnParallaxScroll);
+        document.removeEventListener('scroll', this.boundOnParallaxScroll);
+        if (document.body) {
+          document.body.removeEventListener('scroll', this.boundOnParallaxScroll);
+        }
         window.removeEventListener('resize', this.boundOnParallaxScroll);
       }
 
@@ -188,22 +198,25 @@ if (!customElements.get('custom-hero-banner')) {
         const rect = this.mediaFrame.getBoundingClientRect();
         const vh = window.innerHeight || document.documentElement.clientHeight;
         if (rect.height <= 0) return;
-        if (rect.bottom < -150 || rect.top > vh + 150) return;
+        if (rect.bottom < -100 || rect.top > vh + 100) return;
 
-        const config = PARALLAX_CONFIG[this.parallaxMode];
-        const layerHeight = this.parallaxLayer.offsetHeight;
-        const measuredBleed =
-          layerHeight > rect.height ? (layerHeight - rect.height) / 2 : rect.height * config.bleedRatio;
-        const safeBleed = Math.max(0, measuredBleed - 2);
-        const maxOffset = Math.min(config.maxTravel, safeBleed);
+        const factor = PARALLAX_FACTORS[this.parallaxMode];
+        let offsetY = 0;
 
-        const progress =
-          rect.top > 0
-            ? Math.max(-1, -rect.top / Math.max(vh, 1))
-            : Math.min(1, -rect.top / Math.max(rect.height, 1));
-        const offset = Math.max(-maxOffset, Math.min(maxOffset, progress * maxOffset));
+        if (rect.top <= 0) {
+          offsetY = Math.min(-rect.top * factor, rect.height * factor);
+        } else {
+          const layerHeight = this.parallaxLayer.offsetHeight;
+          const measuredBleed =
+            layerHeight > rect.height
+              ? (layerHeight - rect.height) / 2
+              : rect.height * PARALLAX_LEAD_BUFFER_RATIO;
+          const leadBuffer = Math.max(0, measuredBleed - 2);
+          const leadProgress = Math.min(1, rect.top / Math.max(vh, 1));
+          offsetY = -leadProgress * leadBuffer;
+        }
 
-        this.parallaxLayer.style.transform = `translate3d(0, ${offset.toFixed(2)}px, 0)`;
+        this.parallaxLayer.style.transform = `translate3d(0, ${offsetY.toFixed(2)}px, 0)`;
       }
 
       teardownParallax() {
