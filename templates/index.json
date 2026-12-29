@@ -13,6 +13,7 @@
       "type": "custom-hero-banner",
       "name": "Custom Hero (Image/Video)",
       "settings": {
+        "desktop_video": "shopify://files/videos/930510354_1798297507053052.mp4",
         "show_pause_button": false,
         "overlay_opacity": 30,
         "hero_height": "large",
