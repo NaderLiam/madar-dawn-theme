@@ -73,7 +73,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: #000000;
+  background: #1c1415;
   opacity: 0;
   z-index: 2;
   pointer-events: none;
@@ -492,9 +492,9 @@
   padding: 0;
   border-radius: 50%;
   cursor: pointer;
-  background: rgba(18, 18, 18, 0.55);
-  color: #ffffff;
-  border: 0.1rem solid rgba(255, 255, 255, 0.35);
+  background: rgba(28, 20, 21, 0.58);
+  color: #faf7f2;
+  border: 0.1rem solid rgba(250, 247, 242, 0.35);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   transition: background-color var(--duration-short) ease, border-color var(--duration-short) ease;
@@ -508,14 +508,14 @@
 }
 
 .custom-hero-banner__playback-button:hover {
-  background: rgba(18, 18, 18, 0.78);
-  border-color: rgba(255, 255, 255, 0.55);
+  background: rgba(28, 20, 21, 0.82);
+  border-color: rgba(250, 247, 242, 0.55);
 }
 
 .custom-hero-banner__playback-button:focus-visible {
-  outline: 0.2rem solid #ffffff;
+  outline: 0.2rem solid #faf7f2;
   outline-offset: 0.2rem;
-  box-shadow: 0 0 0 0.4rem rgba(18, 18, 18, 0.6);
+  box-shadow: 0 0 0 0.4rem rgba(28, 20, 21, 0.65);
 }
 
 .custom-hero-banner__playback-button[hidden] {

@@ -46,10 +46,6 @@
             "show_physical_stores": true
           }
         },
-        "description": {
-          "type": "description",
-          "settings": {}
-        },
         "share": {
           "type": "share",
           "settings": {
@@ -64,7 +60,6 @@
         "variant_picker",
         "quantity_selector",
         "buy_buttons",
-        "description",
         "share"
       ],
       "settings": {
@@ -152,10 +147,10 @@
       "settings": {
         "heading": "",
         "heading_size": "h2",
-        "color_scheme": "",
+        "color_scheme": "scheme-2",
         "content_width": "narrow",
         "meter_style": "bar",
-        "single_open_mode": true,
+        "single_open_mode": false,
         "hide_empty_section": true,
         "section_padding_top": 36,
         "section_padding_bottom": 36
@@ -167,7 +162,7 @@
         "heading": "Disclosures",
         "heading_size": "h2",
         "open_by_default": false,
-        "color_scheme": "",
+        "color_scheme": "scheme-1",
         "padding_top": 36,
         "padding_bottom": 0
       }

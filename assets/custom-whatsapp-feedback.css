@@ -438,7 +438,8 @@ custom-whatsapp-feedback {
 
 .custom-whatsapp-feedback__arrow[disabled] {
   opacity: 0.35;
-  cursor: not-allowed;
+  cursor: default;
+  pointer-events: none;
 }
 
 .custom-whatsapp-feedback__arrow .svg-wrapper {
@@ -535,7 +536,8 @@ custom-whatsapp-feedback {
 
 .custom-whatsapp-feedback__control-btn[disabled] {
   opacity: 0.35;
-  cursor: not-allowed;
+  cursor: default;
+  pointer-events: none;
 }
 
 .custom-whatsapp-feedback__control-btn .svg-wrapper {
@@ -685,10 +687,10 @@ custom-whatsapp-feedback {
   justify-content: space-between;
   gap: 1.2rem;
   padding: 1.6rem;
-  background-color: rgba(12, 12, 14, 0.92);
+  background-color: rgba(28, 20, 21, 0.92);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  color: #f7f7f7;
+  color: #faf7f2;
   opacity: 0;
   transition: opacity 0.2s ease;
   box-sizing: border-box;
@@ -720,7 +722,7 @@ custom-whatsapp-feedback {
 .custom-whatsapp-feedback__lightbox-counter {
   font-size: 1.35rem;
   letter-spacing: 0.04em;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(250, 247, 242, 0.78);
 }
 
 .custom-whatsapp-feedback__lightbox-btn {
@@ -731,9 +733,9 @@ custom-whatsapp-feedback {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
-  background-color: rgba(255, 255, 255, 0.12);
-  border: 0.1rem solid rgba(255, 255, 255, 0.22);
+  color: #faf7f2;
+  background-color: rgba(250, 247, 242, 0.12);
+  border: 0.1rem solid rgba(250, 247, 242, 0.22);
   cursor: pointer;
   transition: background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
 }
@@ -743,12 +745,12 @@ custom-whatsapp-feedback {
 }
 
 .custom-whatsapp-feedback__lightbox-btn:not([disabled]):hover {
-  background-color: rgba(255, 255, 255, 0.22);
-  border-color: rgba(255, 255, 255, 0.45);
+  background-color: rgba(250, 247, 242, 0.22);
+  border-color: rgba(250, 247, 242, 0.45);
 }
 
 .custom-whatsapp-feedback__lightbox-btn:focus-visible {
-  outline: 0.2rem solid #ffffff;
+  outline: 0.2rem solid #faf7f2;
   outline-offset: 0.2rem;
 }
 
@@ -793,9 +795,9 @@ custom-whatsapp-feedback {
   width: auto;
   height: auto;
   object-fit: contain;
-  border-radius: 0.8rem;
-  box-shadow: 0 1.8rem 4.8rem rgba(0, 0, 0, 0.45);
-  background-color: #141416;
+  border-radius: 0.4rem;
+  box-shadow: 0 1.8rem 4.8rem rgba(28, 20, 21, 0.45);
+  background-color: #1c1415;
   pointer-events: auto;
   user-select: none;
   -webkit-user-select: none;
@@ -846,7 +848,7 @@ custom-whatsapp-feedback {
     transform: translateY(-50%);
     width: 4rem;
     height: 4rem;
-    background-color: rgba(18, 18, 20, 0.7);
+    background-color: rgba(28, 20, 21, 0.7);
   }
 
   .custom-whatsapp-feedback__lightbox-arrow--prev {
@@ -872,9 +874,9 @@ custom-whatsapp-feedback {
   justify-content: center;
   gap: 0.8rem 1.8rem;
   padding: 1rem 1.6rem;
-  border-radius: 1.2rem;
-  background-color: rgba(255, 255, 255, 0.08);
-  border: 0.1rem solid rgba(255, 255, 255, 0.14);
+  border-radius: 0.4rem;
+  background-color: rgba(250, 247, 242, 0.08);
+  border: 0.1rem solid rgba(250, 247, 242, 0.14);
   flex-shrink: 0;
   box-sizing: border-box;
 }
@@ -894,7 +896,7 @@ custom-whatsapp-feedback {
   margin: 0;
   font-size: 1.35rem;
   line-height: 1.4;
-  color: rgba(255, 255, 255, 0.94);
+  color: rgba(250, 247, 242, 0.94);
 }
 
 .custom-whatsapp-feedback__lightbox-caption[hidden],
@@ -907,7 +909,7 @@ custom-whatsapp-feedback {
   margin: 0;
   font-size: 1.2rem;
   line-height: 1.35;
-  color: rgba(255, 255, 255, 0.68);
+  color: rgba(250, 247, 242, 0.68);
 }
 
 .custom-whatsapp-feedback__lightbox-product {
@@ -917,9 +919,9 @@ custom-whatsapp-feedback {
   max-width: 100%;
   padding: 0.5rem 1.2rem;
   border-radius: 999px;
-  border: 0.1rem solid rgba(255, 255, 255, 0.28);
-  background-color: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
+  border: 0.1rem solid rgba(250, 247, 242, 0.28);
+  background-color: rgba(250, 247, 242, 0.1);
+  color: #faf7f2;
   font-size: 1.2rem;
   line-height: 1.3;
   text-decoration: none;
@@ -927,11 +929,11 @@ custom-whatsapp-feedback {
 }
 
 .custom-whatsapp-feedback__lightbox-product:hover {
-  background-color: rgba(255, 255, 255, 0.2);
-  border-color: rgba(255, 255, 255, 0.5);
+  background-color: rgba(250, 247, 242, 0.2);
+  border-color: rgba(250, 247, 242, 0.5);
 }
 
 .custom-whatsapp-feedback__lightbox-product:focus-visible {
-  outline: 0.2rem solid #ffffff;
+  outline: 0.2rem solid #faf7f2;
   outline-offset: 0.2rem;
 }

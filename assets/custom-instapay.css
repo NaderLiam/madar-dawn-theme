@@ -1,0 +1,222 @@
+/* Shared Madar Fragrances InstaPay 10% incentive styles */
+
+.custom-instapay-pdp {
+  margin-block-start: 1.2rem;
+  padding-block: 1.1rem;
+  padding-inline: 1.4rem;
+  background-color: #f2ece4;
+  border: 1px solid #e5ddd4;
+  border-inline-start: 2px solid #b8955a;
+  border-radius: 2px;
+  text-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.custom-instapay-pdp__badge {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  padding-block: 0.25rem;
+  padding-inline: 0.7rem;
+  background-color: #3d1317;
+  color: #faf7f2;
+  border: 1px solid rgba(184, 149, 90, 0.55);
+  border-radius: 2px;
+  font-family: var(--font-body-family);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.custom-instapay-pdp__headline {
+  margin: 0;
+  font-family: var(--font-body-family);
+  font-size: 1.4rem;
+  line-height: 1.4;
+  color: #1c1415;
+}
+
+.custom-instapay-pdp__price {
+  color: #3d1317;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.custom-instapay-pdp__savings {
+  color: #6e5d5f;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.custom-instapay-pdp__helper {
+  margin: 0;
+  font-family: var(--font-body-family);
+  font-size: 1.2rem;
+  line-height: 1.45;
+  color: #6e5d5f;
+}
+
+/* Cart Drawer & /cart Summary Card */
+.custom-instapay-cart {
+  margin-block: 1.2rem 0.6rem;
+  padding-block: 1.1rem;
+  padding-inline: 1.3rem;
+  background-color: #f2ece4;
+  border: 1px solid #e5ddd4;
+  border-inline-start: 2px solid #b8955a;
+  border-radius: 2px;
+  text-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.custom-instapay-cart--applied {
+  border-inline-start-color: #3d1317;
+}
+
+.custom-instapay-cart__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+}
+
+.custom-instapay-cart__label {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-family: var(--font-body-family);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #1c1415;
+}
+
+.custom-instapay-cart__tag {
+  display: inline-flex;
+  align-items: center;
+  padding-block: 0.2rem;
+  padding-inline: 0.55rem;
+  background-color: #3d1317;
+  color: #faf7f2;
+  border: 1px solid rgba(184, 149, 90, 0.55);
+  border-radius: 2px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.custom-instapay-cart__prices {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.custom-instapay-cart__total {
+  font-family: var(--font-body-family);
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #3d1317;
+  font-variant-numeric: tabular-nums;
+}
+
+.custom-instapay-cart__savings {
+  font-family: var(--font-body-family);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #6e5d5f;
+  font-variant-numeric: tabular-nums;
+}
+
+.custom-instapay-cart__confirmed {
+  margin: 0;
+  font-family: var(--font-body-family);
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #3d1317;
+}
+
+.custom-instapay-cart__note {
+  margin: 0;
+  font-family: var(--font-body-family);
+  font-size: 1.15rem;
+  line-height: 1.4;
+  color: #6e5d5f;
+}
+
+@media screen and (min-width: 750px) {
+  .cart__blocks .custom-instapay-cart {
+    max-width: 36rem;
+    margin-inline-start: auto;
+  }
+}
+
+/* Dual Checkout CTA Stack */
+.cart__ctas > .custom-instapay-ctas {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  width: 100%;
+  max-width: 36rem;
+  margin-inline-start: auto;
+}
+
+.cart-drawer .cart__ctas > .custom-instapay-ctas {
+  max-width: none;
+  margin-inline-start: 0;
+}
+
+.custom-instapay-ctas__btn {
+  width: 100%;
+  max-width: none;
+  border-radius: 2px;
+  letter-spacing: 0.06rem;
+}
+
+.custom-instapay-ctas__btn--instapay {
+  --color-button: 61, 19, 23;
+  --color-button-text: 250, 247, 242;
+  background-color: #3d1317;
+  color: #faf7f2;
+  transition: background-color 0.2s ease;
+}
+
+.custom-instapay-ctas__btn--instapay:not([disabled]):hover {
+  background-color: #2c0d10;
+}
+
+.custom-instapay-ctas__btn--cod {
+  --color-secondary-button: 250, 247, 242;
+  --color-secondary-button-text: 61, 19, 23;
+  --alpha-button-background: 1;
+  background-color: #faf7f2;
+  color: #3d1317;
+}
+
+.custom-instapay-ctas__btn--cod:not([disabled]):hover {
+  background-color: #f2ece4;
+}
+
+/* RTL letter-spacing adjustments */
+[dir='rtl'] .custom-instapay-pdp__badge,
+:lang(ar) .custom-instapay-pdp__badge,
+[dir='rtl'] .custom-instapay-cart__label,
+:lang(ar) .custom-instapay-cart__label,
+[dir='rtl'] .custom-instapay-cart__tag,
+:lang(ar) .custom-instapay-cart__tag,
+[dir='rtl'] .custom-instapay-ctas__btn,
+:lang(ar) .custom-instapay-ctas__btn {
+  letter-spacing: 0;
+}

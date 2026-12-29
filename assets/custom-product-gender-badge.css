@@ -8,18 +8,18 @@
   max-width: calc(100% - 20px);
   padding: 4px 10px;
   border-radius: 2px;
-  background-color: #121212;
-  color: #ffffff;
+  background-color: rgb(var(--color-button, 61, 19, 23));
+  color: rgb(var(--color-button-text, 250, 247, 242));
   font-family: var(--font-body-family);
   font-size: 1.1rem;
   font-weight: 600;
   line-height: 1.25;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 1px 3px rgba(28, 20, 21, 0.22);
 }
 
 .custom-product-gender-badge--top-end {
@@ -43,7 +43,7 @@
     max-width: calc(100% - 16px);
     padding: 3px 8px;
     font-size: 1rem;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
   }
 
   .custom-product-gender-badge--top-end {

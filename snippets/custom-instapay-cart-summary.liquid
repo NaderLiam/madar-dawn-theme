@@ -1,0 +1,63 @@
+{%- doc -%}
+  Renders the InstaPay 10% savings summary box inside the Cart Drawer and `/cart` footer.
+  Detects if `INSTA10` is already applied to prevent misleading double-discount math.
+
+  @example
+  {% render 'custom-instapay-cart-summary' %}
+{%- enddoc -%}
+{%- if cart != empty and cart.total_price > 0 -%}
+  {%- liquid
+    assign insta10_applied = false
+
+    for discount in cart.cart_level_discount_applications
+      assign discount_code = discount.title | strip | downcase
+      if discount_code == 'insta10'
+        assign insta10_applied = true
+        break
+      endif
+    endfor
+
+    if insta10_applied == false
+      for item in cart.items
+        for alloc in item.line_level_discount_allocations
+          assign alloc_code = alloc.discount_application.title | strip | downcase
+          if alloc_code == 'insta10'
+            assign insta10_applied = true
+            break
+          endif
+        endfor
+        if insta10_applied
+          break
+        endif
+      endfor
+    endif
+  -%}
+  {{ 'custom-instapay.css' | asset_url | stylesheet_tag }}
+
+  {%- if insta10_applied -%}
+    <div class="custom-instapay-cart custom-instapay-cart--applied" data-instapay-cart-summary="applied">
+      <p class="custom-instapay-cart__confirmed">INSTA10 (10% Off) applied for InstaPay</p>
+      <p class="custom-instapay-cart__note">Your 10% InstaPay savings are already reflected above.</p>
+    </div>
+  {%- else -%}
+    {%- liquid
+      assign instapay_total = cart.total_price | times: 90 | divided_by: 100
+      assign instapay_savings = cart.total_price | minus: instapay_total
+      assign instapay_total_formatted = instapay_total | money_with_currency
+      assign instapay_savings_formatted = instapay_savings | money_with_currency
+    -%}
+    <div class="custom-instapay-cart" data-instapay-cart-summary="preview">
+      <div class="custom-instapay-cart__row">
+        <span class="custom-instapay-cart__label">
+          InstaPay Total
+          <span class="custom-instapay-cart__tag">10% OFF</span>
+        </span>
+        <span class="custom-instapay-cart__prices">
+          <strong class="custom-instapay-cart__total">{{ instapay_total_formatted }}</strong>
+          <span class="custom-instapay-cart__savings">(Save {{ instapay_savings_formatted }})</span>
+        </span>
+      </div>
+      <p class="custom-instapay-cart__note">10% discount applies to InstaPay orders only.</p>
+    </div>
+  {%- endif -%}
+{%- endif -%}

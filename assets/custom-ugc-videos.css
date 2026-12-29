@@ -125,8 +125,8 @@ custom-ugc-videos {
 
   .custom-ugc-videos__track:not(.is-dragging) .custom-ugc-videos__card:not(.is-playing-inline):hover .custom-ugc-videos__play-btn:not(.custom-ugc-videos__play-btn--inactive) {
     transform: scale(1.08);
-    background-color: rgba(18, 18, 22, 0.58);
-    border-color: rgba(255, 255, 255, 0.62);
+    background-color: rgba(28, 20, 21, 0.58);
+    border-color: rgba(250, 247, 242, 0.62);
   }
 }
 
@@ -189,9 +189,9 @@ custom-ugc-videos {
   z-index: 1;
   background: linear-gradient(
     180deg,
-    rgba(10, 10, 12, 0.02) 40%,
-    rgba(10, 10, 12, 0.35) 68%,
-    rgba(10, 10, 12, 0.82) 100%
+    rgba(28, 20, 21, 0.02) 40%,
+    rgba(28, 20, 21, 0.35) 68%,
+    rgba(28, 20, 21, 0.82) 100%
   );
   pointer-events: none;
 }
@@ -229,12 +229,12 @@ custom-ugc-videos {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
-  background-color: rgba(18, 18, 22, 0.42);
-  border: 0.1rem solid rgba(255, 255, 255, 0.38);
+  color: #faf7f2;
+  background-color: rgba(28, 20, 21, 0.42);
+  border: 0.1rem solid rgba(250, 247, 242, 0.38);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 0.8rem 2.4rem rgba(0, 0, 0, 0.28);
+  box-shadow: 0 0.8rem 2.4rem rgba(28, 20, 21, 0.28);
   transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
 }
 
@@ -280,8 +280,8 @@ custom-ugc-videos {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  color: #ffffff;
-  text-shadow: 0 0.1rem 0.6rem rgba(0, 0, 0, 0.45);
+  color: #faf7f2;
+  text-shadow: 0 0.1rem 0.6rem rgba(28, 20, 21, 0.45);
 }
 
 .custom-ugc-videos__creator {
@@ -290,14 +290,14 @@ custom-ugc-videos {
   letter-spacing: 0.05em;
   text-transform: uppercase;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(250, 247, 242, 0.8);
 }
 
 .custom-ugc-videos__caption {
   margin: 0;
   font-size: 1.35rem;
   line-height: 1.38;
-  color: rgba(255, 255, 255, 0.96);
+  color: rgba(250, 247, 242, 0.96);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -312,11 +312,11 @@ custom-ugc-videos {
   gap: 0.9rem;
   padding: 0.7rem 1rem 0.7rem 0.7rem;
   border-radius: max(0.8rem, calc(var(--cuv-card-radius, 14px) - 4px));
-  background-color: rgba(18, 18, 22, 0.58);
+  background-color: rgba(28, 20, 21, 0.58);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 0.1rem solid rgba(255, 255, 255, 0.2);
-  color: #ffffff;
+  border: 0.1rem solid rgba(250, 247, 242, 0.2);
+  color: #faf7f2;
   text-decoration: none;
   box-sizing: border-box;
   transition: background-color 0.2s ease, border-color 0.2s ease;
@@ -329,13 +329,13 @@ custom-ugc-videos {
 
 .custom-ugc-videos__product-bar:hover,
 .custom-ugc-videos__lightbox-product:hover {
-  background-color: rgba(18, 18, 22, 0.76);
-  border-color: rgba(255, 255, 255, 0.38);
+  background-color: rgba(28, 20, 21, 0.76);
+  border-color: rgba(250, 247, 242, 0.38);
 }
 
 .custom-ugc-videos__product-bar:focus-visible,
 .custom-ugc-videos__lightbox-product:focus-visible {
-  outline: 0.2rem solid #ffffff;
+  outline: 0.2rem solid #faf7f2;
   outline-offset: 0.2rem;
 }
 
@@ -348,7 +348,7 @@ custom-ugc-videos {
   overflow: hidden;
   object-fit: cover;
   display: block;
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: rgba(250, 247, 242, 0.1);
 }
 
 .custom-ugc-videos__lightbox-product-thumb[hidden] {
@@ -374,7 +374,7 @@ custom-ugc-videos {
   font-size: 1.25rem;
   line-height: 1.25;
   font-weight: 500;
-  color: #ffffff;
+  color: #faf7f2;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -383,7 +383,7 @@ custom-ugc-videos {
 .custom-ugc-videos__product-price {
   font-size: 1.15rem;
   line-height: 1.2;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(250, 247, 242, 0.78);
 }
 
 .custom-ugc-videos__product-arrow {
@@ -393,7 +393,7 @@ custom-ugc-videos {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba(250, 247, 242, 0.85);
   transition: transform 0.2s ease;
 }
 
@@ -421,7 +421,7 @@ custom-ugc-videos {
   position: absolute;
   inset: 0;
   z-index: 5;
-  background-color: #000000;
+  background-color: #1c1415;
 }
 
 .custom-ugc-videos__inline-host[hidden] {
@@ -433,7 +433,7 @@ custom-ugc-videos {
   height: 100%;
   object-fit: cover;
   display: block;
-  background-color: #000000;
+  background-color: #1c1415;
 }
 
 .custom-ugc-videos__inline-close {
@@ -448,9 +448,9 @@ custom-ugc-videos {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
-  background-color: rgba(18, 18, 22, 0.68);
-  border: 0.1rem solid rgba(255, 255, 255, 0.3);
+  color: #faf7f2;
+  background-color: rgba(28, 20, 21, 0.68);
+  border: 0.1rem solid rgba(250, 247, 242, 0.3);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   cursor: pointer;
@@ -462,12 +462,12 @@ custom-ugc-videos {
 }
 
 .custom-ugc-videos__inline-close:hover {
-  background-color: rgba(18, 18, 22, 0.88);
-  border-color: rgba(255, 255, 255, 0.55);
+  background-color: rgba(28, 20, 21, 0.88);
+  border-color: rgba(250, 247, 242, 0.55);
 }
 
 .custom-ugc-videos__inline-close:focus-visible {
-  outline: 0.2rem solid #ffffff;
+  outline: 0.2rem solid #faf7f2;
   outline-offset: 0.2rem;
 }
 
@@ -548,7 +548,8 @@ custom-ugc-videos {
 
 .custom-ugc-videos__arrow[disabled] {
   opacity: 0.35;
-  cursor: not-allowed;
+  cursor: default;
+  pointer-events: none;
 }
 
 .custom-ugc-videos__arrow .svg-wrapper {
@@ -645,7 +646,8 @@ custom-ugc-videos {
 
 .custom-ugc-videos__control-btn[disabled] {
   opacity: 0.35;
-  cursor: not-allowed;
+  cursor: default;
+  pointer-events: none;
 }
 
 .custom-ugc-videos__control-btn .svg-wrapper {
@@ -795,10 +797,10 @@ custom-ugc-videos {
   justify-content: space-between;
   gap: 1.2rem;
   padding: 1.6rem;
-  background-color: rgba(10, 10, 12, 0.92);
+  background-color: rgba(28, 20, 21, 0.92);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  color: #f7f7f7;
+  color: #faf7f2;
   opacity: 0;
   transition: opacity 0.2s ease;
   box-sizing: border-box;
@@ -830,7 +832,7 @@ custom-ugc-videos {
 .custom-ugc-videos__lightbox-counter {
   font-size: 1.35rem;
   letter-spacing: 0.04em;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(250, 247, 242, 0.78);
 }
 
 .custom-ugc-videos__lightbox-btn {
@@ -841,9 +843,9 @@ custom-ugc-videos {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
-  background-color: rgba(255, 255, 255, 0.12);
-  border: 0.1rem solid rgba(255, 255, 255, 0.22);
+  color: #faf7f2;
+  background-color: rgba(250, 247, 242, 0.12);
+  border: 0.1rem solid rgba(250, 247, 242, 0.22);
   cursor: pointer;
   transition: background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
 }
@@ -853,12 +855,12 @@ custom-ugc-videos {
 }
 
 .custom-ugc-videos__lightbox-btn:not([disabled]):hover {
-  background-color: rgba(255, 255, 255, 0.22);
-  border-color: rgba(255, 255, 255, 0.45);
+  background-color: rgba(250, 247, 242, 0.22);
+  border-color: rgba(250, 247, 242, 0.45);
 }
 
 .custom-ugc-videos__lightbox-btn:focus-visible {
-  outline: 0.2rem solid #ffffff;
+  outline: 0.2rem solid #faf7f2;
   outline-offset: 0.2rem;
 }
 
@@ -895,11 +897,11 @@ custom-ugc-videos {
   max-height: calc(100dvh - 18rem);
   max-width: min(90vw, 42rem);
   width: auto;
-  border-radius: 1.6rem;
+  border-radius: 0.6rem;
   overflow: hidden;
-  background-color: #000000;
-  box-shadow: 0 2rem 5.6rem rgba(0, 0, 0, 0.55);
-  border: 0.1rem solid rgba(255, 255, 255, 0.1);
+  background-color: #1c1415;
+  box-shadow: 0 2rem 5.6rem rgba(28, 20, 21, 0.55);
+  border: 0.1rem solid rgba(250, 247, 242, 0.1);
 }
 
 .custom-ugc-videos__lightbox-video-host {
@@ -911,7 +913,7 @@ custom-ugc-videos {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  background-color: #000000;
+  background-color: #1c1415;
   display: block;
 }
 
@@ -965,7 +967,7 @@ custom-ugc-videos {
     transform: translateY(-50%);
     width: 4rem;
     height: 4rem;
-    background-color: rgba(18, 18, 22, 0.72);
+    background-color: rgba(28, 20, 21, 0.72);
   }
 
   .custom-ugc-videos__lightbox-arrow--prev {
@@ -1005,12 +1007,12 @@ custom-ugc-videos {
   font-size: 1.15rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(250, 247, 242, 0.72);
 }
 
 .custom-ugc-videos__lightbox-caption {
   margin: 0;
   font-size: 1.35rem;
   line-height: 1.35;
-  color: rgba(255, 255, 255, 0.94);
+  color: rgba(250, 247, 242, 0.94);
 }

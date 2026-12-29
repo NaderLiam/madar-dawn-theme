@@ -1,0 +1,40 @@
+{%- doc -%}
+  Renders price-agnostic dual checkout CTAs (InstaPay 10% Off vs. Cash on Delivery)
+  that submit natively through Dawn's `waitForQuantitySave()` cart form flow.
+
+  @param {string} form_id - The ID of the cart form (`CartDrawer-Form` or `cart`).
+  @param {string} primary_id - The DOM ID for the primary InstaPay checkout button.
+  @param {string} cod_id - The DOM ID for the secondary Cash on Delivery checkout button.
+
+  @example
+  {% render 'custom-instapay-cart-ctas', form_id: 'CartDrawer-Form', primary_id: 'CartDrawer-Checkout', cod_id: 'CartDrawer-Checkout-COD' %}
+{%- enddoc -%}
+<script src="{{ 'custom-instapay-cart.js' | asset_url }}" defer="defer"></script>
+<div class="custom-instapay-ctas">
+  <button
+    type="submit"
+    id="{{ primary_id }}"
+    class="cart__checkout-button button custom-instapay-ctas__btn custom-instapay-ctas__btn--instapay"
+    name="checkout"
+    form="{{ form_id }}"
+    data-instapay-checkout="true"
+    {% if cart == empty %}
+      disabled
+    {% endif %}
+  >
+    Checkout with InstaPay — 10% Off
+  </button>
+  <button
+    type="submit"
+    id="{{ cod_id }}"
+    class="cart__checkout-button button button--secondary custom-instapay-ctas__btn custom-instapay-ctas__btn--cod"
+    name="checkout"
+    form="{{ form_id }}"
+    data-cod-checkout="true"
+    {% if cart == empty %}
+      disabled
+    {% endif %}
+  >
+    Checkout with Cash on Delivery
+  </button>
+</div>
