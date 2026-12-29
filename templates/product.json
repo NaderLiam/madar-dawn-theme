@@ -34,6 +34,10 @@
             "swatch_shape": "circle"
           }
         },
+        "description_K7fVUr": {
+          "type": "description",
+          "settings": {}
+        },
         "quantity_selector": {
           "type": "quantity_selector",
           "settings": {}
@@ -58,6 +62,7 @@
         "title",
         "price",
         "variant_picker",
+        "description_K7fVUr",
         "quantity_selector",
         "buy_buttons",
         "share"
