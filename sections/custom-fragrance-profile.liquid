@@ -308,34 +308,64 @@
 
                               assign longevity_display = longevity_text_val
                               if longevity_display == blank and has_longevity_score
+                                assign longevity_default = ''
+                                assign longevity_legacy = ''
                                 case longevity_score
                                   when 1
-                                    assign longevity_display = block.settings.longevity_label_1 | strip | default: 'Light (2+ hrs)'
+                                    assign longevity_display = block.settings.longevity_label_1 | strip
+                                    assign longevity_default = 'Light (2+ hrs)'
+                                    assign longevity_legacy = 'Light (2–3 hrs)|Light (2-3 hrs)'
                                   when 2
-                                    assign longevity_display = block.settings.longevity_label_2 | strip | default: 'Fair (4+ hrs)'
+                                    assign longevity_display = block.settings.longevity_label_2 | strip
+                                    assign longevity_default = 'Fair (4+ hrs)'
+                                    assign longevity_legacy = 'Fair (4–5 hrs)|Fair (4-5 hrs)'
                                   when 3
-                                    assign longevity_display = block.settings.longevity_label_3 | strip | default: 'Moderate (6+ hrs)'
+                                    assign longevity_display = block.settings.longevity_label_3 | strip
+                                    assign longevity_default = 'Moderate (6+ hrs)'
+                                    assign longevity_legacy = 'Moderate (6–7 hrs)|Moderate (6-7 hrs)'
                                   when 4
-                                    assign longevity_display = block.settings.longevity_label_4 | strip | default: 'Long-lasting (8+ hrs)'
+                                    assign longevity_display = block.settings.longevity_label_4 | strip
+                                    assign longevity_default = 'Long-lasting (8+ hrs)'
+                                    assign longevity_legacy = 'Long-lasting (8–10 hrs)|Long-lasting (8-10 hrs)'
                                   when 5
-                                    assign longevity_display = block.settings.longevity_label_5 | strip | default: 'Very strong (10+ hrs)'
+                                    assign longevity_display = block.settings.longevity_label_5 | strip
+                                    assign longevity_default = 'Very strong (10+ hrs)'
                                 endcase
+                                assign longevity_legacy_list = longevity_legacy | split: '|'
+                                if longevity_display == blank or longevity_legacy_list contains longevity_display
+                                  assign longevity_display = longevity_default
+                                endif
                               endif
 
                               assign sillage_display = sillage_text_val
                               if sillage_display == blank and has_sillage_score
+                                assign sillage_default = ''
+                                assign sillage_legacy = ''
                                 case sillage_score
                                   when 1
-                                    assign sillage_display = block.settings.sillage_label_1 | strip | default: 'Intimate (1+ hr)'
+                                    assign sillage_display = block.settings.sillage_label_1 | strip
+                                    assign sillage_default = 'Intimate (1+ hr)'
+                                    assign sillage_legacy = 'Intimate'
                                   when 2
-                                    assign sillage_display = block.settings.sillage_label_2 | strip | default: 'Soft (2+ hrs)'
+                                    assign sillage_display = block.settings.sillage_label_2 | strip
+                                    assign sillage_default = 'Soft (2+ hrs)'
+                                    assign sillage_legacy = 'Soft'
                                   when 3
-                                    assign sillage_display = block.settings.sillage_label_3 | strip | default: 'Moderate (3+ hrs)'
+                                    assign sillage_display = block.settings.sillage_label_3 | strip
+                                    assign sillage_default = 'Moderate (3+ hrs)'
+                                    assign sillage_legacy = 'Moderate'
                                   when 4
-                                    assign sillage_display = block.settings.sillage_label_4 | strip | default: 'Strong (4+ hrs)'
+                                    assign sillage_display = block.settings.sillage_label_4 | strip
+                                    assign sillage_default = 'Strong (4+ hrs)'
+                                    assign sillage_legacy = 'Strong'
                                   when 5
-                                    assign sillage_display = block.settings.sillage_label_5 | strip | default: 'Enormous (5+ hrs)'
+                                    assign sillage_display = block.settings.sillage_label_5 | strip
+                                    assign sillage_default = 'Enormous (5+ hrs)'
+                                    assign sillage_legacy = 'Enormous'
                                 endcase
+                                if sillage_display == blank or sillage_display == sillage_legacy
+                                  assign sillage_display = sillage_default
+                                endif
                               endif
                             -%}
                             <div class="cfp__performance">
