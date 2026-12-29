@@ -16,7 +16,6 @@
   if sillage_score_field.type == 'rating'
     assign sillage_score_raw = sillage_score_field.value.value
   endif
-  assign sillage_text_val = product.metafields.custom.sillage_text.value | default: product.metafields.custom.sillage_label.value | strip
 
   assign season_val = product.metafields.custom.season.value | strip
   assign gender_val = product.metafields.custom.gender.value | strip
@@ -52,10 +51,7 @@
     assign has_longevity = true
   endif
 
-  assign has_sillage = false
-  if has_sillage_score or sillage_text_val != blank
-    assign has_sillage = true
-  endif
+  assign has_sillage = has_sillage_score
 
   assign has_performance = false
   if has_longevity or has_sillage
@@ -172,7 +168,7 @@
                   when 'performance'
                     assign block_has_content = has_performance
                     assign default_heading = 'Performance'
-                    assign empty_hint = 'Populate custom.longevity_score or custom.sillage_score (1–5). Labels auto-map from score (custom.longevity_text / custom.sillage_text optional).'
+                    assign empty_hint = 'Populate custom.longevity_score or custom.sillage_score (1–5). Labels auto-map from score (custom.longevity_text optional).'
                   when 'when_where'
                     assign block_has_content = has_when_where
                     assign default_heading = 'When & Where to Wear'
@@ -337,8 +333,8 @@
                                 endif
                               endif
 
-                              assign sillage_display = sillage_text_val
-                              if sillage_display == blank and has_sillage_score
+                              assign sillage_display = ''
+                              if has_sillage_score
                                 assign sillage_default = ''
                                 assign sillage_legacy = ''
                                 case sillage_score
