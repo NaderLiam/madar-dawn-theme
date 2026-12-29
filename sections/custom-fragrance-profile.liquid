@@ -310,13 +310,13 @@
                               if longevity_display == blank and has_longevity_score
                                 case longevity_score
                                   when 1
-                                    assign longevity_display = block.settings.longevity_label_1 | strip | default: 'Light (2–3 hrs)'
+                                    assign longevity_display = block.settings.longevity_label_1 | strip | default: 'Light (2+ hrs)'
                                   when 2
-                                    assign longevity_display = block.settings.longevity_label_2 | strip | default: 'Fair (4–5 hrs)'
+                                    assign longevity_display = block.settings.longevity_label_2 | strip | default: 'Fair (4+ hrs)'
                                   when 3
-                                    assign longevity_display = block.settings.longevity_label_3 | strip | default: 'Moderate (6–7 hrs)'
+                                    assign longevity_display = block.settings.longevity_label_3 | strip | default: 'Moderate (6+ hrs)'
                                   when 4
-                                    assign longevity_display = block.settings.longevity_label_4 | strip | default: 'Long-lasting (8–10 hrs)'
+                                    assign longevity_display = block.settings.longevity_label_4 | strip | default: 'Long-lasting (8+ hrs)'
                                   when 5
                                     assign longevity_display = block.settings.longevity_label_5 | strip | default: 'Very strong (10+ hrs)'
                                 endcase
@@ -326,15 +326,15 @@
                               if sillage_display == blank and has_sillage_score
                                 case sillage_score
                                   when 1
-                                    assign sillage_display = block.settings.sillage_label_1 | strip | default: 'Intimate'
+                                    assign sillage_display = block.settings.sillage_label_1 | strip | default: 'Intimate (1+ hr)'
                                   when 2
-                                    assign sillage_display = block.settings.sillage_label_2 | strip | default: 'Soft'
+                                    assign sillage_display = block.settings.sillage_label_2 | strip | default: 'Soft (2+ hrs)'
                                   when 3
-                                    assign sillage_display = block.settings.sillage_label_3 | strip | default: 'Moderate'
+                                    assign sillage_display = block.settings.sillage_label_3 | strip | default: 'Moderate (3+ hrs)'
                                   when 4
-                                    assign sillage_display = block.settings.sillage_label_4 | strip | default: 'Strong'
+                                    assign sillage_display = block.settings.sillage_label_4 | strip | default: 'Strong (4+ hrs)'
                                   when 5
-                                    assign sillage_display = block.settings.sillage_label_5 | strip | default: 'Enormous'
+                                    assign sillage_display = block.settings.sillage_label_5 | strip | default: 'Enormous (5+ hrs)'
                                 endcase
                               endif
                             -%}
@@ -754,25 +754,25 @@
         {
           "type": "text",
           "id": "longevity_label_1",
-          "default": "Light (2–3 hrs)",
+          "default": "Light (2+ hrs)",
           "label": "Score 1"
         },
         {
           "type": "text",
           "id": "longevity_label_2",
-          "default": "Fair (4–5 hrs)",
+          "default": "Fair (4+ hrs)",
           "label": "Score 2"
         },
         {
           "type": "text",
           "id": "longevity_label_3",
-          "default": "Moderate (6–7 hrs)",
+          "default": "Moderate (6+ hrs)",
           "label": "Score 3"
         },
         {
           "type": "text",
           "id": "longevity_label_4",
-          "default": "Long-lasting (8–10 hrs)",
+          "default": "Long-lasting (8+ hrs)",
           "label": "Score 4"
         },
         {
@@ -788,31 +788,31 @@
         {
           "type": "text",
           "id": "sillage_label_1",
-          "default": "Intimate",
+          "default": "Intimate (1+ hr)",
           "label": "Score 1"
         },
         {
           "type": "text",
           "id": "sillage_label_2",
-          "default": "Soft",
+          "default": "Soft (2+ hrs)",
           "label": "Score 2"
         },
         {
           "type": "text",
           "id": "sillage_label_3",
-          "default": "Moderate",
+          "default": "Moderate (3+ hrs)",
           "label": "Score 3"
         },
         {
           "type": "text",
           "id": "sillage_label_4",
-          "default": "Strong",
+          "default": "Strong (4+ hrs)",
           "label": "Score 4"
         },
         {
           "type": "text",
           "id": "sillage_label_5",
-          "default": "Enormous",
+          "default": "Enormous (5+ hrs)",
           "label": "Score 5"
         }
       ]
