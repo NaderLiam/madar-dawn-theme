@@ -1,10 +1,9 @@
 if (!customElements.get('custom-hero-banner')) {
-  const PARALLAX_FACTORS = {
-    subtle: 0.25,
-    medium: 0.5,
-    curtain: 0.85,
+  const PARALLAX_CONFIG = {
+    subtle: { factor: 0.14, bleedRatio: 0.08, maxTravel: 56 },
+    medium: { factor: 0.24, bleedRatio: 0.12, maxTravel: 88 },
+    curtain: { factor: 0.36, bleedRatio: 0.18, maxTravel: 128 },
   };
-  const PARALLAX_LEAD_BUFFER_RATIO = 0.06;
 
   customElements.define(
     'custom-hero-banner',
@@ -13,6 +12,7 @@ if (!customElements.get('custom-hero-banner')) {
         super();
         this.desktopMql = window.matchMedia('(min-width: 750px)');
         this.reducedMotionMql = window.matchMedia('(prefers-reduced-motion: reduce)');
+        this.coarsePointerMql = window.matchMedia('(hover: none) and (pointer: coarse)');
         this.activeSlot = null;
         this.activeVideo = null;
         this.userPaused = false;
@@ -23,11 +23,18 @@ if (!customElements.get('custom-hero-banner')) {
         this.parallaxResizeObserver = null;
         this.parallaxListenersActive = false;
         this.parallaxRaf = null;
+        this.cachedViewportWidth = 0;
+        this.cachedViewportHeight = 0;
+        this.cachedFrameHeight = 0;
+        this.cachedMaxOffset = 0;
+        this.lastOffsetY = null;
 
         this.boundOnViewportChange = this.onViewportChange.bind(this);
         this.boundOnReducedMotionChange = this.onReducedMotionChange.bind(this);
         this.boundOnToggleClick = this.onToggleClick.bind(this);
         this.boundOnParallaxScroll = this.scheduleParallaxUpdate.bind(this);
+        this.boundOnResize = this.onResize.bind(this);
+        this.boundOnOrientationChange = this.onOrientationChange.bind(this);
       }
 
       connectedCallback() {
@@ -43,6 +50,7 @@ if (!customElements.get('custom-hero-banner')) {
 
         this.addMediaQueryListener(this.desktopMql, this.boundOnViewportChange);
         this.addMediaQueryListener(this.reducedMotionMql, this.boundOnReducedMotionChange);
+        this.addMediaQueryListener(this.coarsePointerMql, this.boundOnViewportChange);
 
         if (this.hasVideo) {
           if (this.toggleButton) {
@@ -61,6 +69,7 @@ if (!customElements.get('custom-hero-banner')) {
 
         this.removeMediaQueryListener(this.desktopMql, this.boundOnViewportChange);
         this.removeMediaQueryListener(this.reducedMotionMql, this.boundOnReducedMotionChange);
+        this.removeMediaQueryListener(this.coarsePointerMql, this.boundOnViewportChange);
 
         this.teardownVideo();
         this.teardownParallax();
@@ -76,6 +85,7 @@ if (!customElements.get('custom-hero-banner')) {
 
         this.syncParallax();
         if (this.isParallaxAllowed()) {
+          this.measureParallax();
           this.updateParallax();
         }
       }
@@ -133,10 +143,40 @@ if (!customElements.get('custom-hero-banner')) {
 
       isParallaxAllowed() {
         if (!this.parallaxLayer || !this.mediaFrame) return false;
-        if (!(this.parallaxMode in PARALLAX_FACTORS)) return false;
+        if (!(this.parallaxMode in PARALLAX_CONFIG)) return false;
         if (this.reducedMotionMql.matches) return false;
+        if (this.coarsePointerMql.matches) return false;
         if (this.disableParallaxMobile && !this.desktopMql.matches) return false;
         return true;
+      }
+
+      measureParallax() {
+        if (!this.isParallaxAllowed()) return;
+
+        this.cachedViewportWidth = window.innerWidth || document.documentElement.clientWidth || 0;
+        this.cachedViewportHeight = window.innerHeight || document.documentElement.clientHeight || 0;
+
+        const frameHeight = this.mediaFrame.offsetHeight;
+        const layerHeight = this.parallaxLayer.offsetHeight;
+        const config = PARALLAX_CONFIG[this.parallaxMode];
+        const measuredBleed =
+          layerHeight > frameHeight ? (layerHeight - frameHeight) / 2 : frameHeight * config.bleedRatio;
+        const safeBleed = Math.max(0, measuredBleed - 2);
+
+        this.cachedFrameHeight = frameHeight;
+        this.cachedMaxOffset = Math.min(config.maxTravel, safeBleed);
+      }
+
+      onResize() {
+        const currentWidth = window.innerWidth || document.documentElement.clientWidth || 0;
+        if (!this.desktopMql.matches && currentWidth === this.cachedViewportWidth) return;
+        this.measureParallax();
+        this.scheduleParallaxUpdate();
+      }
+
+      onOrientationChange() {
+        this.measureParallax();
+        this.scheduleParallaxUpdate();
       }
 
       syncParallax() {
@@ -150,11 +190,13 @@ if (!customElements.get('custom-hero-banner')) {
 
         if (typeof ResizeObserver === 'function' && !this.parallaxResizeObserver) {
           this.parallaxResizeObserver = new ResizeObserver(() => {
+            this.measureParallax();
             this.scheduleParallaxUpdate();
           });
           this.parallaxResizeObserver.observe(this.mediaFrame);
         }
 
+        this.measureParallax();
         this.updateParallax();
         this.scheduleParallaxUpdate();
       }
@@ -163,22 +205,16 @@ if (!customElements.get('custom-hero-banner')) {
         if (this.parallaxListenersActive) return;
         this.parallaxListenersActive = true;
         window.addEventListener('scroll', this.boundOnParallaxScroll, { passive: true });
-        document.addEventListener('scroll', this.boundOnParallaxScroll, { passive: true });
-        if (document.body) {
-          document.body.addEventListener('scroll', this.boundOnParallaxScroll, { passive: true });
-        }
-        window.addEventListener('resize', this.boundOnParallaxScroll, { passive: true });
+        window.addEventListener('resize', this.boundOnResize, { passive: true });
+        window.addEventListener('orientationchange', this.boundOnOrientationChange, { passive: true });
       }
 
       detachParallaxListeners() {
         if (!this.parallaxListenersActive) return;
         this.parallaxListenersActive = false;
         window.removeEventListener('scroll', this.boundOnParallaxScroll);
-        document.removeEventListener('scroll', this.boundOnParallaxScroll);
-        if (document.body) {
-          document.body.removeEventListener('scroll', this.boundOnParallaxScroll);
-        }
-        window.removeEventListener('resize', this.boundOnParallaxScroll);
+        window.removeEventListener('resize', this.boundOnResize);
+        window.removeEventListener('orientationchange', this.boundOnOrientationChange);
       }
 
       scheduleParallaxUpdate() {
@@ -195,28 +231,25 @@ if (!customElements.get('custom-hero-banner')) {
           return;
         }
 
-        const rect = this.mediaFrame.getBoundingClientRect();
-        const vh = window.innerHeight || document.documentElement.clientHeight;
-        if (rect.height <= 0) return;
-        if (rect.bottom < -100 || rect.top > vh + 100) return;
-
-        const factor = PARALLAX_FACTORS[this.parallaxMode];
-        let offsetY = 0;
-
-        if (rect.top <= 0) {
-          offsetY = Math.min(-rect.top * factor, rect.height * factor);
-        } else {
-          const layerHeight = this.parallaxLayer.offsetHeight;
-          const measuredBleed =
-            layerHeight > rect.height
-              ? (layerHeight - rect.height) / 2
-              : rect.height * PARALLAX_LEAD_BUFFER_RATIO;
-          const leadBuffer = Math.max(0, measuredBleed - 2);
-          const leadProgress = Math.min(1, rect.top / Math.max(vh, 1));
-          offsetY = -leadProgress * leadBuffer;
+        if (this.cachedFrameHeight <= 0 || this.cachedViewportHeight <= 0) {
+          this.measureParallax();
+          if (this.cachedFrameHeight <= 0 || this.cachedViewportHeight <= 0) return;
         }
 
-        this.parallaxLayer.style.transform = `translate3d(0, ${offsetY.toFixed(2)}px, 0)`;
+        const rect = this.mediaFrame.getBoundingClientRect();
+        if (rect.bottom < -120 || rect.top > this.cachedViewportHeight + 120) return;
+
+        const config = PARALLAX_CONFIG[this.parallaxMode];
+        const maxOffset = this.cachedMaxOffset;
+        const frameCenter = rect.top + this.cachedFrameHeight * 0.5;
+        const viewportCenter = this.cachedViewportHeight * 0.5;
+        const rawOffset = (viewportCenter - frameCenter) * config.factor;
+        const clampedOffset = Math.max(-maxOffset, Math.min(maxOffset, rawOffset));
+        const roundedOffset = Math.round(clampedOffset * 2) / 2;
+        if (roundedOffset === this.lastOffsetY) return;
+        this.lastOffsetY = roundedOffset;
+
+        this.parallaxLayer.style.transform = `translate3d(0, ${roundedOffset}px, 0)`;
       }
 
       teardownParallax() {
@@ -229,6 +262,9 @@ if (!customElements.get('custom-hero-banner')) {
           window.cancelAnimationFrame(this.parallaxRaf);
           this.parallaxRaf = null;
         }
+        this.cachedFrameHeight = 0;
+        this.cachedMaxOffset = 0;
+        this.lastOffsetY = null;
         this.classList.remove('is-parallax-active');
         if (this.parallaxLayer) {
           this.parallaxLayer.style.transform = '';
@@ -311,7 +347,14 @@ if (!customElements.get('custom-hero-banner')) {
           video.classList.add('is-ready');
         };
 
-        video.addEventListener('loadedmetadata', () => this.scheduleParallaxUpdate(), { once: true });
+        video.addEventListener(
+          'loadedmetadata',
+          () => {
+            this.measureParallax();
+            this.scheduleParallaxUpdate();
+          },
+          { once: true }
+        );
         video.addEventListener('loadeddata', markReady, { once: true });
         video.addEventListener('playing', () => {
           markReady();
@@ -396,6 +439,9 @@ if (!window.__customHeroBannerSectionEventsBound) {
   });
   window.addEventListener('load', () => {
     document.querySelectorAll('custom-hero-banner').forEach((banner) => {
+      if (typeof banner.measureParallax === 'function') {
+        banner.measureParallax();
+      }
       if (typeof banner.scheduleParallaxUpdate === 'function') {
         banner.scheduleParallaxUpdate();
       }

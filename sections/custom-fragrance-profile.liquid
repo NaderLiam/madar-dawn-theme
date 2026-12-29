@@ -4,10 +4,19 @@
   assign heart_notes_val = product.metafields.custom.heart_notes.value | strip
   assign base_notes_val = product.metafields.custom.base_notes.value | strip
 
-  assign longevity_score_raw = product.metafields.custom.longevity_score.value
-  assign longevity_text_val = product.metafields.custom.longevity_text.value | strip
-  assign sillage_score_raw = product.metafields.custom.sillage_score.value
-  assign sillage_text_val = product.metafields.custom.sillage_text.value | strip
+  assign longevity_score_field = product.metafields.custom.longevity_score
+  assign longevity_score_raw = longevity_score_field.value
+  if longevity_score_field.type == 'rating'
+    assign longevity_score_raw = longevity_score_field.value.value
+  endif
+  assign longevity_text_val = product.metafields.custom.longevity_text.value | default: product.metafields.custom.longevity_label.value | strip
+
+  assign sillage_score_field = product.metafields.custom.sillage_score
+  assign sillage_score_raw = sillage_score_field.value
+  if sillage_score_field.type == 'rating'
+    assign sillage_score_raw = sillage_score_field.value.value
+  endif
+  assign sillage_text_val = product.metafields.custom.sillage_text.value | default: product.metafields.custom.sillage_label.value | strip
 
   assign season_val = product.metafields.custom.season.value | strip
   assign gender_val = product.metafields.custom.gender.value | strip
@@ -18,14 +27,14 @@
   assign longevity_score = 0
   if longevity_score_raw != blank
     assign has_longevity_score = true
-    assign longevity_score = longevity_score_raw | plus: 0 | at_least: 1 | at_most: 5
+    assign longevity_score = longevity_score_raw | plus: 0 | round | at_least: 1 | at_most: 5
   endif
 
   assign has_sillage_score = false
   assign sillage_score = 0
   if sillage_score_raw != blank
     assign has_sillage_score = true
-    assign sillage_score = sillage_score_raw | plus: 0 | at_least: 1 | at_most: 5
+    assign sillage_score = sillage_score_raw | plus: 0 | round | at_least: 1 | at_most: 5
   endif
 
   assign has_inspired_by = false
@@ -163,7 +172,7 @@
                   when 'performance'
                     assign block_has_content = has_performance
                     assign default_heading = 'Performance'
-                    assign empty_hint = 'Populate custom.longevity_score / custom.longevity_text or custom.sillage_score / custom.sillage_text (score 1–5).'
+                    assign empty_hint = 'Populate custom.longevity_score or custom.sillage_score (1–5). Labels auto-map from score (custom.longevity_text / custom.sillage_text optional).'
                   when 'when_where'
                     assign block_has_content = has_when_where
                     assign default_heading = 'When & Where to Wear'
@@ -740,7 +749,7 @@
         },
         {
           "type": "header",
-          "content": "Fallback longevity labels"
+          "content": "Auto-mapped longevity labels (by score)"
         },
         {
           "type": "text",
@@ -774,7 +783,7 @@
         },
         {
           "type": "header",
-          "content": "Fallback sillage labels"
+          "content": "Auto-mapped sillage labels (by score)"
         },
         {
           "type": "text",
