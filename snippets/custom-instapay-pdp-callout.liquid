@@ -1,5 +1,6 @@
 {%- doc -%}
-  Renders a variant-aware InstaPay 10% savings callout on the product page.
+  Renders a variant-aware InstaPay discount callout on the product page, driven
+  by Theme Editor settings (`Theme settings → InstaPay Discount`).
   Designed to live inside `#price-{{ section.id }}` so Dawn's Section Rendering API
   automatically updates it on variant switch and hides it when unavailable.
 
@@ -9,12 +10,20 @@
   {% render 'custom-instapay-pdp-callout', product: product %}
 {%- enddoc -%}
 {%- liquid
+  assign instapay_pct = settings.instapay_discount_percent | default: 0 | plus: 0
+  assign instapay_code = settings.instapay_discount_code | strip
+  assign instapay_active = false
+  if settings.instapay_enabled and instapay_pct > 0 and instapay_pct < 100 and instapay_code != blank
+    assign instapay_active = true
+  endif
+
   assign variant = product.selected_or_first_available_variant
   assign variant_price = variant.price | default: 0
 -%}
-{%- if variant != blank and variant_price > 0 -%}
+{%- if instapay_active and variant != blank and variant_price > 0 -%}
   {%- liquid
-    assign instapay_price = variant_price | times: 90 | divided_by: 100
+    assign instapay_multiplier = 100 | minus: instapay_pct
+    assign instapay_price = variant_price | times: instapay_multiplier | divided_by: 100
     assign instapay_savings = variant_price | minus: instapay_price
     if settings.currency_code_enabled
       assign instapay_price_formatted = instapay_price | money_with_currency
@@ -23,14 +32,17 @@
       assign instapay_price_formatted = instapay_price | money
       assign instapay_savings_formatted = instapay_savings | money
     endif
+    assign instapay_pdp_helper = settings.instapay_pdp_helper | strip
   -%}
   {{ 'custom-instapay.css' | asset_url | stylesheet_tag }}
   <div class="custom-instapay-pdp" data-instapay-pdp-callout>
-    <span class="custom-instapay-pdp__badge">INSTAPAY · 10% OFF</span>
+    <span class="custom-instapay-pdp__badge">INSTAPAY · {{ instapay_pct }}% OFF</span>
     <p class="custom-instapay-pdp__headline">
       Pay <strong class="custom-instapay-pdp__price">{{ instapay_price_formatted }}</strong> with InstaPay
       <span class="custom-instapay-pdp__savings">(Save {{ instapay_savings_formatted }})</span>
     </p>
-    <p class="custom-instapay-pdp__helper">Auto-applied when you choose InstaPay in cart.</p>
+    {%- if instapay_pdp_helper != blank -%}
+      <p class="custom-instapay-pdp__helper">{{ instapay_pdp_helper | escape }}</p>
+    {%- endif -%}
   </div>
 {%- endif -%}

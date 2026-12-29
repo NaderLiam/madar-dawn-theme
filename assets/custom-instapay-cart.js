@@ -2,8 +2,6 @@
   if (window.__madarInstaPayCartInit) return;
   window.__madarInstaPayCartInit = true;
 
-  const DISCOUNT_CODE = 'INSTA10';
-
   function resolveTargetForm(button) {
     if (!button) return null;
     if (button.form) return button.form;
@@ -12,18 +10,18 @@
     return button.closest('form');
   }
 
-  function applyDiscountMode(form, shouldApplyInstaPay) {
+  function applyDiscountMode(form, discountCode) {
     if (!form) return;
 
     const existingInputs = form.querySelectorAll('input[name="discount"]');
 
-    if (!shouldApplyInstaPay) {
+    if (!discountCode) {
       existingInputs.forEach((input) => input.remove());
       return;
     }
 
     if (existingInputs.length > 0) {
-      existingInputs[0].value = DISCOUNT_CODE;
+      existingInputs[0].value = discountCode;
       for (let i = 1; i < existingInputs.length; i += 1) {
         existingInputs[i].remove();
       }
@@ -33,7 +31,7 @@
     const input = document.createElement('input');
     input.type = 'hidden';
     input.name = 'discount';
-    input.value = DISCOUNT_CODE;
+    input.value = discountCode;
     form.appendChild(input);
   }
 
@@ -44,7 +42,8 @@
     if (!isInstaPay && !isCod) return;
 
     const form = resolveTargetForm(button) || fallbackForm;
-    applyDiscountMode(form, isInstaPay);
+    const discountCode = isInstaPay ? (button.getAttribute('data-instapay-code') || '').trim() : '';
+    applyDiscountMode(form, discountCode);
   }
 
   document.addEventListener(

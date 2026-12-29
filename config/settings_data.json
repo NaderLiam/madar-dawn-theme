@@ -128,6 +128,13 @@
     "cart_drawer_collection": "",
     "cart_color_scheme": "scheme-1",
     "customer_account_menu": "customer-account-main-menu",
+    "instapay_enabled": true,
+    "instapay_discount_percent": 10,
+    "instapay_discount_code": "INSTA10",
+    "instapay_pdp_helper": "Auto-applied when you choose InstaPay in cart.",
+    "instapay_cart_note": "Discount applies to InstaPay orders only.",
+    "instapay_cta_label": "Checkout with InstaPay",
+    "instapay_cod_cta_label": "Checkout with Cash on Delivery",
     "sections": {
       "main-password-header": {
         "type": "main-password-header",

@@ -1,40 +1,70 @@
 {%- doc -%}
-  Renders price-agnostic dual checkout CTAs (InstaPay 10% Off vs. Cash on Delivery)
+  Renders configurable dual checkout CTAs (InstaPay discount vs. Cash on Delivery)
   that submit natively through Dawn's `waitForQuantitySave()` cart form flow.
+  Falls back seamlessly to Dawn's standard single Checkout button when InstaPay
+  is disabled or misconfigured in Theme Editor (`Theme settings → InstaPay Discount`).
 
   @param {string} form_id - The ID of the cart form (`CartDrawer-Form` or `cart`).
-  @param {string} primary_id - The DOM ID for the primary InstaPay checkout button.
+  @param {string} primary_id - The DOM ID for the primary checkout button.
   @param {string} cod_id - The DOM ID for the secondary Cash on Delivery checkout button.
 
   @example
   {% render 'custom-instapay-cart-ctas', form_id: 'CartDrawer-Form', primary_id: 'CartDrawer-Checkout', cod_id: 'CartDrawer-Checkout-COD' %}
 {%- enddoc -%}
-<script src="{{ 'custom-instapay-cart.js' | asset_url }}" defer="defer"></script>
-<div class="custom-instapay-ctas">
+{%- liquid
+  assign instapay_pct = settings.instapay_discount_percent | default: 0 | plus: 0
+  assign instapay_code = settings.instapay_discount_code | strip
+  assign instapay_active = false
+  if settings.instapay_enabled and instapay_pct > 0 and instapay_pct < 100 and instapay_code != blank
+    assign instapay_active = true
+  endif
+-%}
+{%- if instapay_active -%}
+  {%- liquid
+    assign instapay_cta_label = settings.instapay_cta_label | strip | default: 'Checkout with InstaPay'
+    assign cod_cta_label = settings.instapay_cod_cta_label | strip | default: 'Checkout with Cash on Delivery'
+  -%}
+  <script src="{{ 'custom-instapay-cart.js' | asset_url }}" defer="defer"></script>
+  <div class="custom-instapay-ctas">
+    <button
+      type="submit"
+      id="{{ primary_id }}"
+      class="cart__checkout-button button custom-instapay-ctas__btn custom-instapay-ctas__btn--instapay"
+      name="checkout"
+      form="{{ form_id }}"
+      data-instapay-checkout="true"
+      data-instapay-code="{{ instapay_code | escape }}"
+      {% if cart == empty %}
+        disabled
+      {% endif %}
+    >
+      {{ instapay_cta_label | escape }} — {{ instapay_pct }}% Off
+    </button>
+    <button
+      type="submit"
+      id="{{ cod_id }}"
+      class="cart__checkout-button button button--secondary custom-instapay-ctas__btn custom-instapay-ctas__btn--cod"
+      name="checkout"
+      form="{{ form_id }}"
+      data-cod-checkout="true"
+      {% if cart == empty %}
+        disabled
+      {% endif %}
+    >
+      {{ cod_cta_label | escape }}
+    </button>
+  </div>
+{%- else -%}
   <button
     type="submit"
     id="{{ primary_id }}"
-    class="cart__checkout-button button custom-instapay-ctas__btn custom-instapay-ctas__btn--instapay"
+    class="cart__checkout-button button"
     name="checkout"
     form="{{ form_id }}"
-    data-instapay-checkout="true"
     {% if cart == empty %}
       disabled
     {% endif %}
   >
-    Checkout with InstaPay — 10% Off
+    {{ 'sections.cart.checkout' | t }}
   </button>
-  <button
-    type="submit"
-    id="{{ cod_id }}"
-    class="cart__checkout-button button button--secondary custom-instapay-ctas__btn custom-instapay-ctas__btn--cod"
-    name="checkout"
-    form="{{ form_id }}"
-    data-cod-checkout="true"
-    {% if cart == empty %}
-      disabled
-    {% endif %}
-  >
-    Checkout with Cash on Delivery
-  </button>
-</div>
+{%- endif -%}
