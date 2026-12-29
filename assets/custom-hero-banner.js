@@ -2,7 +2,6 @@ if (!customElements.get('custom-hero-banner')) {
   const PARALLAX_CONFIG = {
     subtle: { factor: 0.14, bleedRatio: 0.08, maxTravel: 56 },
     medium: { factor: 0.24, bleedRatio: 0.12, maxTravel: 88 },
-    curtain: { factor: 0.36, bleedRatio: 0.18, maxTravel: 128 },
   };
 
   customElements.define(
@@ -28,6 +27,9 @@ if (!customElements.get('custom-hero-banner')) {
         this.cachedFrameHeight = 0;
         this.cachedMaxOffset = 0;
         this.lastOffsetY = null;
+        this.sectionWrapper = null;
+        this.curtainObserver = null;
+        this.curtainCovered = false;
 
         this.boundOnViewportChange = this.onViewportChange.bind(this);
         this.boundOnReducedMotionChange = this.onReducedMotionChange.bind(this);
@@ -40,6 +42,7 @@ if (!customElements.get('custom-hero-banner')) {
       connectedCallback() {
         this.mediaFrame = this.querySelector('.custom-hero-banner__media');
         this.parallaxLayer = this.querySelector('[data-hero-parallax-layer]');
+        this.sectionWrapper = this.closest('.shopify-section');
         this.videoHost = this.querySelector('[data-hero-video-host]');
         this.toggleButton = this.querySelector('[data-hero-playback-toggle]');
         this.templates = {
@@ -73,6 +76,7 @@ if (!customElements.get('custom-hero-banner')) {
 
         this.teardownVideo();
         this.teardownParallax();
+        this.teardownCurtainState();
       }
 
       refresh() {
@@ -83,6 +87,7 @@ if (!customElements.get('custom-hero-banner')) {
           this.syncVideo();
         }
 
+        this.syncCurtainState();
         this.syncParallax();
         if (this.isParallaxAllowed()) {
           this.measureParallax();
@@ -118,6 +123,7 @@ if (!customElements.get('custom-hero-banner')) {
         if (this.hasVideo) {
           this.syncVideo();
         }
+        this.syncCurtainState();
         this.syncParallax();
       }
 
@@ -132,13 +138,102 @@ if (!customElements.get('custom-hero-banner')) {
             this.syncVideo();
           }
         }
+        this.syncCurtainState();
         this.syncParallax();
       }
 
       setupParallax() {
         this.parallaxMode = this.dataset.parallax || 'none';
         this.disableParallaxMobile = this.dataset.parallaxDisableMobile === 'true';
+        this.syncCurtainState();
         this.syncParallax();
+      }
+
+      isCurtainActive() {
+        return (
+          this.parallaxMode === 'curtain' &&
+          !this.reducedMotionMql.matches &&
+          !(this.disableParallaxMobile && !this.desktopMql.matches)
+        );
+      }
+
+      syncCurtainState() {
+        this.sectionWrapper = this.sectionWrapper || this.closest('.shopify-section');
+        const isCurtainMode = this.parallaxMode === 'curtain';
+        const active = this.isCurtainActive();
+
+        this.classList.toggle('custom-hero-banner--curtain', isCurtainMode);
+        if (this.sectionWrapper) {
+          this.sectionWrapper.classList.toggle('custom-hero-banner-section--curtain', active);
+        }
+        document.body.classList.toggle(
+          'has-hero-curtain',
+          Boolean(document.querySelector('.shopify-section.custom-hero-banner-section--curtain'))
+        );
+
+        if (active && this.hasVideo) {
+          this.setupCurtainVideoObserver();
+        } else {
+          this.teardownCurtainVideoObserver();
+        }
+      }
+
+      setupCurtainVideoObserver() {
+        if (this.curtainObserver) {
+          this.curtainObserver.disconnect();
+          this.curtainObserver = null;
+        }
+
+        const nextSection = this.sectionWrapper ? this.sectionWrapper.nextElementSibling : null;
+        if (!nextSection || typeof IntersectionObserver !== 'function') {
+          this.curtainCovered = false;
+          return;
+        }
+
+        this.curtainObserver = new IntersectionObserver(
+          (entries) => {
+            const entry = entries[0];
+            if (!entry) return;
+            const covered = entry.isIntersecting || entry.boundingClientRect.top <= 2;
+            if (covered === this.curtainCovered) return;
+            this.curtainCovered = covered;
+
+            if (covered) {
+              if (this.activeVideo && !this.activeVideo.paused) {
+                this.activeVideo.pause();
+              }
+            } else if (!this.userPaused && !this.reducedMotionMql.matches && this.activeVideo && this.activeVideo.paused) {
+              this.attemptPlay(this.activeVideo);
+            }
+          },
+          { rootMargin: '0px 0px -99% 0px', threshold: 0 }
+        );
+
+        this.curtainObserver.observe(nextSection);
+      }
+
+      teardownCurtainVideoObserver() {
+        if (this.curtainObserver) {
+          this.curtainObserver.disconnect();
+          this.curtainObserver = null;
+        }
+        if (this.curtainCovered) {
+          this.curtainCovered = false;
+          if (!this.userPaused && !this.reducedMotionMql.matches && this.activeVideo && this.activeVideo.paused) {
+            this.attemptPlay(this.activeVideo);
+          }
+        }
+      }
+
+      teardownCurtainState() {
+        this.teardownCurtainVideoObserver();
+        if (this.sectionWrapper) {
+          this.sectionWrapper.classList.remove('custom-hero-banner-section--curtain');
+        }
+        document.body.classList.toggle(
+          'has-hero-curtain',
+          Boolean(document.querySelector('.shopify-section.custom-hero-banner-section--curtain'))
+        );
       }
 
       isParallaxAllowed() {
@@ -313,7 +408,7 @@ if (!customElements.get('custom-hero-banner')) {
         }
 
         if (this.activeVideo && this.activeSlot === targetSlot) {
-          if (this.activeVideo.paused) {
+          if (this.activeVideo.paused && !this.curtainCovered) {
             this.attemptPlay(this.activeVideo);
           }
           return;
@@ -364,14 +459,18 @@ if (!customElements.get('custom-hero-banner')) {
           this.updateToggleUI(false);
         });
         video.addEventListener('pause', () => {
-          this.updateToggleUI(true);
+          if (!this.curtainCovered) {
+            this.updateToggleUI(true);
+          }
         });
 
         this.videoHost.appendChild(video);
         this.activeSlot = slot;
         this.activeVideo = video;
 
-        this.attemptPlay(video);
+        if (!this.curtainCovered) {
+          this.attemptPlay(video);
+        }
       }
 
       attemptPlay(video) {

@@ -8,6 +8,35 @@
   overflow: clip;
 }
 
+/* Sticky Curtain Reveal (curtain mode only) */
+.shopify-section:has(> .custom-hero-banner--curtain),
+.shopify-section.custom-hero-banner-section--curtain {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.shopify-section:has(> .custom-hero-banner--curtain) ~ .shopify-section,
+.shopify-section.custom-hero-banner-section--curtain ~ .shopify-section {
+  position: relative;
+  z-index: 2;
+  background-color: rgb(var(--color-background));
+}
+
+.shopify-section:has(> .custom-hero-banner--curtain) + .shopify-section,
+.shopify-section.custom-hero-banner-section--curtain + .shopify-section {
+  margin-top: 0;
+  box-shadow: 0 -1.2rem 3.2rem rgba(var(--color-shadow), 0.12);
+}
+
+#MainContent:has(> .shopify-section > .custom-hero-banner--curtain) ~ .shopify-section-group-footer-group,
+#MainContent:has(> .shopify-section.custom-hero-banner-section--curtain) ~ .shopify-section-group-footer-group,
+body.has-hero-curtain .shopify-section-group-footer-group {
+  position: relative;
+  z-index: 2;
+  background-color: rgb(var(--color-background));
+}
+
 .custom-hero-banner__box {
   text-align: center;
 }
@@ -105,11 +134,12 @@
   height: 124%;
 }
 
-.custom-hero-banner[data-parallax='curtain']
-  .custom-hero-banner__media
-  > .custom-hero-banner__parallax-layer {
-  top: -18%;
-  height: 136%;
+.custom-hero-banner--curtain .custom-hero-banner__media > .custom-hero-banner__parallax-layer,
+.custom-hero-banner[data-parallax='curtain'] .custom-hero-banner__media > .custom-hero-banner__parallax-layer {
+  top: 0;
+  height: 100%;
+  transform: none;
+  will-change: auto;
 }
 
 .custom-hero-banner.is-parallax-active .custom-hero-banner__media > .custom-hero-banner__parallax-layer {
@@ -178,10 +208,25 @@
     transform: none !important;
     will-change: auto;
   }
+
+  .shopify-section:has(> .custom-hero-banner--curtain),
+  .shopify-section.custom-hero-banner-section--curtain {
+    position: relative;
+    top: auto;
+    z-index: auto;
+  }
+
+  .shopify-section:has(> .custom-hero-banner--curtain) + .shopify-section,
+  .shopify-section.custom-hero-banner-section--curtain + .shopify-section {
+    box-shadow: none;
+  }
 }
 
 @media (hover: none) and (pointer: coarse) {
-  .custom-hero-banner[data-parallax]:not([data-parallax='none'])
+  .custom-hero-banner[data-parallax='subtle']
+    .custom-hero-banner__media
+    > .custom-hero-banner__parallax-layer,
+  .custom-hero-banner[data-parallax='medium']
     .custom-hero-banner__media
     > .custom-hero-banner__parallax-layer {
     top: 0;
@@ -199,6 +244,16 @@
     height: 100%;
     transform: none !important;
     will-change: auto;
+  }
+
+  .shopify-section:has(> .custom-hero-banner--curtain[data-parallax-disable-mobile='true']) {
+    position: relative;
+    top: auto;
+    z-index: auto;
+  }
+
+  .shopify-section:has(> .custom-hero-banner--curtain[data-parallax-disable-mobile='true']) + .shopify-section {
+    box-shadow: none;
   }
 }
 
@@ -269,11 +324,24 @@
   .custom-hero-banner--placeholder:not(.custom-hero-banner--mobile-bottom) .custom-hero-banner__content {
     min-height: 28rem;
   }
+
+  .custom-hero-banner--curtain:not(.custom-hero-banner--mobile-bottom) {
+    max-height: 100svh;
+  }
+
+  .custom-hero-banner--curtain.custom-hero-banner--mobile-bottom.custom-hero-banner--adapt
+    .custom-hero-banner__media-container {
+    max-height: 80svh;
+  }
 }
 
 @media screen and (min-width: 750px) {
   .custom-hero-banner {
     flex-direction: row;
+  }
+
+  .custom-hero-banner--curtain {
+    max-height: 100svh;
   }
 
   .custom-hero-banner--small:not(.custom-hero-banner--adapt) {
@@ -290,6 +358,22 @@
 
   .custom-hero-banner--placeholder.custom-hero-banner--adapt {
     min-height: 56rem;
+  }
+
+  .custom-hero-banner--curtain.custom-hero-banner--small:not(.custom-hero-banner--adapt) {
+    min-height: min(42rem, 100svh);
+  }
+
+  .custom-hero-banner--curtain.custom-hero-banner--medium:not(.custom-hero-banner--adapt) {
+    min-height: min(56rem, 100svh);
+  }
+
+  .custom-hero-banner--curtain.custom-hero-banner--large:not(.custom-hero-banner--adapt) {
+    min-height: min(72rem, 100svh);
+  }
+
+  .custom-hero-banner--curtain.custom-hero-banner--placeholder.custom-hero-banner--adapt {
+    min-height: min(56rem, 100svh);
   }
 }
 

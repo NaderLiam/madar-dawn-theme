@@ -92,7 +92,7 @@
 
 <custom-hero-banner
   id="CustomHeroBanner-{{ section.id }}"
-  class="custom-hero-banner custom-hero-banner--content-align-{{ section.settings.desktop_content_alignment }} custom-hero-banner--content-align-mobile-{{ section.settings.mobile_content_alignment }} custom-hero-banner--{{ section.settings.hero_height }}{% if adapt_height %} custom-hero-banner--adapt{% endif %}{% unless has_media %} custom-hero-banner--placeholder{% endunless %}{% if section.settings.show_text_below %} custom-hero-banner--mobile-bottom{% endif %}{% if section.settings.show_text_box == false %} custom-hero-banner--desktop-transparent{% endif %}{% if show_playback_button %} custom-hero-banner--has-playback-button{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
+  class="custom-hero-banner custom-hero-banner--content-align-{{ section.settings.desktop_content_alignment }} custom-hero-banner--content-align-mobile-{{ section.settings.mobile_content_alignment }} custom-hero-banner--{{ section.settings.hero_height }}{% if parallax_effect == 'curtain' %} custom-hero-banner--curtain{% endif %}{% if adapt_height %} custom-hero-banner--adapt{% endif %}{% unless has_media %} custom-hero-banner--placeholder{% endunless %}{% if section.settings.show_text_below %} custom-hero-banner--mobile-bottom{% endif %}{% if section.settings.show_text_box == false %} custom-hero-banner--desktop-transparent{% endif %}{% if show_playback_button %} custom-hero-banner--has-playback-button{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
   data-parallax="{{ parallax_effect }}"
   data-parallax-disable-mobile="{{ section.settings.disable_parallax_mobile }}"
 >
@@ -382,12 +382,12 @@
         },
         {
           "value": "curtain",
-          "label": "Deep / Curtain"
+          "label": "Sticky Curtain Reveal"
         }
       ],
       "default": "curtain",
       "label": "Parallax scroll effect",
-      "info": "Adds smooth GPU-accelerated scroll depth clamped within media bounds. Automatically disabled for reduced motion and touch devices."
+      "info": "Sticky Curtain Reveal pins the hero while following sections slide over it (works on desktop and mobile). Subtle and Medium add clamped GPU scroll parallax on desktop. Automatically disabled when reduced motion is preferred."
     },
     {
       "type": "checkbox",
